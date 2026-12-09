@@ -58,6 +58,7 @@ img{display:block}
 .clu{display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:0}
 .clu b{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .clu.ach b{background:var(--good)}
+.clu.ach span{color:var(--good)}
 .clu span{margin-top:2px;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
 .party{display:flex;align-items:center;gap:5px;background:var(--party);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px 4px 6px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
 .party i{font-style:normal;font-size:14px}
@@ -150,6 +151,18 @@ img{display:block}
 .cinfo b{color:var(--party)}
 .cards{display:grid;gap:18px;padding:8px 16px}
 .card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh2);cursor:pointer;position:relative}
+.gal2{position:relative;aspect-ratio:3/2;background:#e3e5ea;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gal2 img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 1px 6px rgba(0,0,0,.25);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center;padding-bottom:3px;z-index:2}
+.gnav.gp{left:8px}.gnav.gn{right:8px}
+@media (hover:hover){.gal2 .gnav{opacity:0;transition:opacity .15s}.gal2:hover .gnav,.gal2:focus-within .gnav{opacity:1}}
+.det .gal2{aspect-ratio:4/3;max-height:62vh;width:100%}
+.rqs{display:flex;flex-wrap:wrap;gap:4px}
+.rq{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.rq.ok{background:var(--good);color:#fff}
+.rq.f{background:var(--warn-bg);color:var(--warn)}
+.rq.n{background:var(--bad-bg);color:var(--bad)}
+.tpin.conf{background:#c27c0e;width:22px;height:22px;font-size:11px}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:3/2;background:#e9eaee}
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
@@ -346,6 +359,7 @@ const ICON = {
 
 // ---------- dados ----------
 let D, CID = {}, IM = {}, POR = {}, CARGA = {}, map, markers = [], fixos = [], selId = null;
+const VERSAO = '2026-12-09c';
 const PREF = { '~': 'https://a0.muscache.com/im/pictures/', '^': 'https://cf.bstatic.com/xdata/images/hotel/', '!': 'https://img.olx.com.br/images/' };
 const foto = f => PREF[f[0]] ? PREF[f[0]] + f.slice(1) : f;
 function urlOferta(o) {
@@ -357,7 +371,7 @@ function urlOferta(o) {
 function conv(r) {
   return { id: r.id, c: r.c, lat: r.lat, lng: r.lng, aprox: r.ap || 0, nome: r.n, tipo: r.t, bairro: r.b, quartos: r.q, camas: r.cm,
     fotos: (r.f || []).map(foto), preco: r.p || null, km: r.km, fit: r.fit || null, qs: r.qs || null, ar: r.ar === 2, arNao: r.ar === -1, apto: !!r.sg, praiaM: r.pm ?? null, bares: r.nb ?? null, rest: r.nc || 0, pracas: r.np || 0, arTxt: r.at || '', beira: !!r.bm, arOlx: !!r.ao,
-    nota: r.nt || '', nf: r.nf || null, np5: r.np5 || null, ac: !!r.ac, nv: r.nv || '', top: r.top || 0, tc: r.tc || 0,
+    nota: r.nt || '', nf: r.nf || null, np5: r.np5 || null, ac: !!r.ac, tr: r.tr || 3, pe: r.pe || r.p || null, fl: r.fl || [], vi: r.vi || [], nv: r.nv || '', top: r.top || 0, tc: r.tc || 0,
     ofertas: r.o.map(o => ({ s: o.s, id: o.id, nome: o.n || '', total: o.p || null, diaria: o.d || null, nota: o.r ?? null, aval: o.a || 0, extra: o.x || '', antes: o.an || null, url: urlOferta(o) })) };
 }
 function carregar(c) {
@@ -369,7 +383,7 @@ const carregarTudo = () => Promise.all(D.cidades.filter(c => c.n).map(c => carre
 // ---------- estado ----------
 // filtros rapidos: o que a familia quer
 const RAPIDOS = [
-  ['ach', '💎 Achados', i => i.ac],
+  ['ok', '✓ Cumpre tudo', i => i.tr === 1],
   ['b35', 'Até R$ 3.500', i => i.preco && i.preco <= 3500],
   ['noite', '🍻 Centrinho a pé', i => (i.bares || 0) * 2.5 + i.rest * 0.5 >= 6 || (i.km != null && i.km <= 0.6)],
   ['praia', '🏖 Até 500 m da praia', i => i.praiaM != null && i.praiaM <= 500],
@@ -378,8 +392,8 @@ const RAPIDOS = [
   ['camas', '🛏 Camas certas', i => i.fit === 'otimo' || i.fit === 'bom'],
   ['nota', '⭐ Nota alta', i => notaBoa(i)],
 ];
-const ORDENS = [['nf', 'Nota da família'], ['preco', 'Menor preço'], ['praia', 'Perto da praia'], ['perto', 'Perto do carnaval'], ['nota', 'Avaliação'], ['queda', 'Baixou de preço']];
-const F = { ordem: 'nf', max: 0, perto: 0, q: {}, fontes: { a: true, b: true, o: true }, salvos: false };
+const ORDENS = [['pe', 'Barato e bom'], ['preco', 'Menor preço'], ['nf', 'Nota da família'], ['praia', 'Perto da praia'], ['perto', 'Perto do carnaval'], ['nota', 'Avaliação'], ['queda', 'Baixou de preço']];
+const F = { ordem: 'pe', max: 0, perto: 0, q: {}, fontes: { a: true, b: true, o: true }, salvos: false };
 const st = { cidade: null, lista: false, aba: 'top' };
 let salvos = new Set();
 try { salvos = new Set(JSON.parse(localStorage.getItem('litoral-salvos-v2') || '[]')); } catch {}
@@ -400,19 +414,50 @@ function filtrar(base) {
   for (const [k, , f] of RAPIDOS) if (F.q[k]) r = r.filter(f);
   const X = 9e9;
   const ord = {
+    pe: (x, y) => (x.tr === 3) - (y.tr === 3) || (x.pe || X) - (y.pe || X),
     nf: (x, y) => (y.nf || 0) - (x.nf || 0) || (x.preco || X) - (y.preco || X),
     preco: (x, y) => (x.preco || X) - (y.preco || X),
     nota: (x, y) => { const a = melhorNota(x), b = melhorNota(y); return (b ? (b.s === 'b' ? b.nota / 2 : b.nota) : 0) - (a ? (a.s === 'b' ? a.nota / 2 : a.nota) : 0); },
     perto: (x, y) => (x.km ?? X) - (y.km ?? X),
     praia: (x, y) => (x.praiaM ?? X) - (y.praiaM ?? X),
     queda: (x, y) => queda(y) - queda(x),
-  }[F.ordem] || ((x, y) => (y.nf || 0) - (x.nf || 0));
+  }[F.ordem] || ((x, y) => (x.tr === 3) - (y.tr === 3) || (x.pe || X) - (y.pe || X));
   return r.sort(ord);
 }
 const baseAtual = () => F.salvos ? Object.values(POR).flat() : st.cidade ? (POR[st.cidade] || []) : [];
 const atuais = () => filtrar(baseAtual());
-const filtrosAtivos = () => Object.values(F.q).filter(Boolean).length + (F.max ? 1 : 0) + (F.perto ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'nf' ? 1 : 0);
+const filtrosAtivos = () => Object.values(F.q).filter(Boolean).length + (F.max ? 1 : 0) + (F.perto ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'pe' ? 1 : 0);
 const nivel = n => n >= 75 ? 'hi' : n >= 60 ? 'md' : 'lo';
+const RQ_F = { camas: 'confirmar camas', ar: 'confirmar ar nos quartos', praia: 'confirmar praia', nota: 'poucas avaliações' };
+const RQ_N = { camas: 'camas apertadas', ar: 'ar só em parte', praia: 'praia a mais de 1 km', noite: 'pouca coisa à noite', nota: 'nota baixa', apartamento: 'casa, não apto' };
+const reqs = i => !i.preco ? '' : `<div class="rqs">${i.tr === 1 ? '<span class="rq ok">✓ Cumpre tudo</span>' : ''}${i.vi.map(k => `<span class="rq n">✗ ${RQ_N[k] || k}</span>`).join('')}${i.fl.map(k => `<span class="rq f">? ${RQ_F[k] || k}</span>`).join('')}</div>`;
+// fotos: uma por vez, com setas (computador), arrastar (celular) e deslizar no touchpad
+function galeria(fotos, w, extra = '') {
+  const f = fotos.filter(Boolean).slice(0, 8).map(x => img(x, w));
+  if (!f.length) return `<div class="gal2">${extra}</div>`;
+  return `<div class="gal2" data-k="0" data-f="${esc(JSON.stringify(f))}"><img src="${esc(f[0])}" alt="" decoding="async" draggable="false">${f.length > 1 ? `<button class="gnav gp" aria-label="Foto anterior">‹</button><button class="gnav gn" aria-label="Próxima foto">›</button><span class="gcount">1 / ${f.length}</span>` : ''}${extra}</div>`;
+}
+function mudarFoto(g, d) {
+  if (!g || !g.dataset.f) return;
+  const f = JSON.parse(g.dataset.f), k = (+g.dataset.k + d + f.length) % f.length;
+  g.dataset.k = k; g.querySelector('img').src = f[k];
+  const c = g.querySelector('.gcount'); if (c) c.textContent = (k + 1) + ' / ' + f.length;
+  new Image().src = f[(k + 1) % f.length];
+}
+document.addEventListener('click', e => { const b = e.target.closest('.gnav'); if (!b) return; e.stopPropagation(); e.preventDefault(); mudarFoto(b.closest('.gal2'), b.classList.contains('gn') ? 1 : -1); }, true);
+let toque = null;
+document.addEventListener('touchstart', e => { const g = e.target.closest('.gal2'); toque = g ? { g, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!toque) return; const t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) { mudarFoto(toque.g, dx < 0 ? 1 : -1); toque.g._arrastou = Date.now(); }
+  toque = null;
+}, { passive: true });
+document.addEventListener('wheel', e => {
+  const g = e.target.closest('.gal2'); if (!g || !g.dataset.f || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 4) return;
+  e.preventDefault(); if (Date.now() - (g._roda || 0) < 500) return;
+  g._roda = Date.now(); mudarFoto(g, e.deltaX > 0 ? 1 : -1);
+}, { passive: false });
+const arrastouAgora = e => { const g = e && e.target.closest && e.target.closest('.gal2'); return g && Date.now() - (g._arrastou || 0) < 600; };
 const notaBadge = (i, cls = '') => i.nf ? `<span class="nf ${nivel(i.nf)} ${cls}" title="Nota da família: ${i.nf} de 100">${i.nf}</span>` : '';
 const chipsRapidos = (n) => RAPIDOS.slice(0, n).map(([k, t]) => `<button class="chip" data-q="${k}" aria-pressed="${!!F.q[k]}">${t}</button>`).join('');
 function ligarRapidos(root) { root.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { F.q[b.dataset.q] = !F.q[b.dataset.q]; atualizar(); enquadrar(); }); }
@@ -465,9 +510,9 @@ function pinosInicio() {
     el.onclick = e => { e.stopPropagation(); irCidade(c.id); };
     const m = marcador(el, c.lng, c.lat); m._c = c.id; markers.push(m);
   }
-  D.achados.slice(0, 12).forEach(i => {
+  D.confirmar.slice(0, 10).forEach(i => {
     const el = document.createElement('button');
-    el.className = 'tpin ach'; el.textContent = '💎'; el.setAttribute('aria-label', `Achado: ${i.nome}`);
+    el.className = 'tpin conf'; el.textContent = '?'; el.setAttribute('aria-label', `Barato para confirmar: ${i.nome}`);
     el.onclick = e => { e.stopPropagation(); st.aba = 'top'; rodapeInicio(); marcarTop(i.id, true); };
     const m = marcador(el, i.lng, i.lat, 7); m._t = i.id; markers.push(m);
   });
@@ -502,10 +547,10 @@ function desenharPinos() {
   const z = map.getZoom(), W = 512 * 2 ** z;
   const b = map.getBounds(), mx = (b.getEast() - b.getWest()) * .15, my = (b.getNorth() - b.getSouth()) * .15;
   const dentro = i => i.lng > b.getWest() - mx && i.lng < b.getEast() + mx && i.lat > b.getSouth() - my && i.lat < b.getNorth() + my;
-  const destaque = i => i.id === selId || (i.tc && i.tc <= 3) || i.top || salvos.has(i.id);
+  const destaque = i => i.id === selId || (i.tc && i.tc <= 3) || i.top || i.tr === 1 || salvos.has(i.id);
   const pts = lista.filter(dentro).map(i => { const p = maplibregl.MercatorCoordinate.fromLngLat([i.lng, i.lat]); return { i, x: p.x * W, y: p.y * W }; });
   const soltos = pts.filter(p => destaque(p.i));
-  const resto = pts.filter(p => !destaque(p.i)).sort((a, b) => (a.i.preco || 9e9) - (b.i.preco || 9e9));
+  const resto = pts.filter(p => !destaque(p.i)).sort((a, b) => (a.i.tr === 3) - (b.i.tr === 3) || (a.i.preco || 9e9) - (b.i.preco || 9e9));
   const RX = z >= 17 ? 0 : 82, RY = 54;
   const grupos = [];
   if (!RX) resto.forEach(p => grupos.push([p]));
@@ -543,10 +588,10 @@ function desenharPinos() {
     const n = g.length, min = Math.min(...g.map(p => p.i.preco || 9e9));
     const lng = g.reduce((s, p) => s + p.i.lng, 0) / n, lat = g.reduce((s, p) => s + p.i.lat, 0) / n;
     const el = document.createElement('button');
-    const nAc = g.filter(p => p.i.ac).length;
+    const nAc = g.filter(p => p.i.tr === 2 && p.i.preco <= 3800).length;
     el.className = 'clu' + (nAc ? ' ach' : '');
     const d = Math.round(Math.min(48, 28 + Math.sqrt(n) * 3));
-    el.innerHTML = `<b style="width:${d}px;height:${d}px">${n}</b>${min < 9e9 ? `<span>${nAc ? '💎 ' + nAc + ' · ' : ''}desde ${mil(min)}</span>` : ''}`;
+    el.innerHTML = `<b style="width:${d}px;height:${d}px">${n}</b>${min < 9e9 ? `<span>desde ${mil(min)}${nAc ? ' · 🔎' + nAc : ''}</span>` : ''}`;
     el.setAttribute('aria-label', `${n} imóveis aqui, a partir de ${min < 9e9 ? brl(min) : 'consulta'}. Toque para aproximar`);
     el.onclick = e => {
       e.stopPropagation();
@@ -560,12 +605,12 @@ function desenharPinos() {
 function pinoImovel(i) {
   const el = document.createElement('button');
   const olx = !i.preco;
-  el.className = 'pin' + (olx ? ' olx' : i.ac || (i.nf && i.nf >= 75) ? ' hi' : i.nf && i.nf < 50 ? ' lo' : '') + (i.id === selId ? ' sel' : '');
+  el.className = 'pin' + (olx ? ' olx' : i.tr === 1 ? ' hi' : i.tr === 3 ? ' lo' : '') + (i.id === selId ? ' sel' : '');
   const d = rotulo(i);
-  el.innerHTML = (i.tc && i.tc <= 3 ? `<span class="rk">${i.tc}º</span>` : i.ac ? '<span class="gem">💎</span>' : '') + (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d);
+  el.innerHTML = (i.tc && i.tc <= 3 ? `<span class="rk">${i.tc}º</span>` : i.tr === 1 ? '<span class="gem">✓</span>' : '') + (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d);
   el.setAttribute('aria-label', `${i.nome}, ${d}${i.nf ? ', nota ' + i.nf : ''}`);
   el.onclick = e => { e.stopPropagation(); if (selId === i.id && innerWidth < 900) abrir(i.id); else selecionar(i.id, true); };
-  const m = marcador(el, i.lng, i.lat, i.id === selId ? 10 : i.tc ? 6 : i.ac ? 5 : 3); m._id = i.id;
+  const m = marcador(el, i.lng, i.lat, i.id === selId ? 10 : i.tc ? 6 : i.tr === 1 ? 5 : i.tr === 2 ? 4 : 3); m._id = i.id;
   markers.push(m);
 }
 function pinoCarnaval(c) {
@@ -580,7 +625,7 @@ function pinoCarnaval(c) {
 
 // ---------- tela inicial ----------
 function chips() {
-  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade && !F.salvos}" data-c="">💎 Achados</button>` +
+  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade && !F.salvos}" data-c="">✓ Mais baratos</button>` +
     D.cidades.filter(c => c.n).map(c => `<button class="chip" aria-pressed="${st.cidade === c.id}" data-c="${c.id}">${esc(c.nome)} ${c.min ? `<small>${mil(c.min)}</small>` : ''}</button>`).join('');
   $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => b.dataset.c ? irCidade(b.dataset.c) : irInicio());
   const sel = $('#chips [aria-pressed=true]');
@@ -607,28 +652,28 @@ function porques(i, max = 6) {
   return r.slice(0, max);
 }
 const chipsWhy = (i, max) => `<div class="why">${porques(i, max).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>`;
-function cardTop(i, k, ach) {
-  const rot = ach ? '💎 Achado' : (k + 1) + 'º do dia';
+function cardTop(i, k, conf) {
+  const rot = conf ? '🔎 Confirmar' : (k + 1) + 'º mais barato';
   return `<div class="tcard" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(rot)}: ${esc(i.nome)}">
-    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 480))}')"><span class="rank${ach ? ' ach' : ''}">${rot}</span><span class="cid">${esc(CID[i.c].nome)}</span>
+    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 480))}')"><span class="rank${conf ? '' : ' ach'}">${rot}</span><span class="cid">${esc(CID[i.c].nome)}</span>
       <button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}</div>
-    <div class="bd"><div class="ttl">${esc(i.nome)}</div>${chipsWhy(i, 4)}
+    <div class="bd">${reqs(i)}<div class="ttl">${esc(i.nome)}</div>${chipsWhy(i, 3)}
       <div class="pr" style="display:flex;align-items:baseline;gap:6px"><span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)}/pessoa · 7 noites</span></div></div></div>`;
 }
 const climaTxt = cl => cl ? `🌦 Chuva forte em ~${String(cl.diasForte).replace('.', ',')} de 7 dias · máx ${cl.max}°` : '';
 function cardPraia(c) {
   const cv = c.carnaval;
   return `<button class="ccard" data-c="${c.id}"><b>${esc(c.nome)}</b>
-    <div class="big">${c.achados ? `<strong>${c.achados} ${c.achados === 1 ? 'achado' : 'achados'} 💎</strong> · ` : ''}${c.min ? `desde ${mil(c.min)}` : c.n + ' anúncios'}</div>
+    <div class="big">${c.cumprem ? `<strong>${c.cumprem} ${c.cumprem === 1 ? 'cumpre' : 'cumprem'} tudo</strong> · ` : ''}${c.min ? `desde ${mil(c.min)}` : c.n + ' anúncios'}</div>
     ${cv ? `<div class="score"><span>Carnaval <em>${bolas(cv.agito)}</em></span><span>Praia <em>${bolas(cv.passeio)}</em></span></div>` : ''}
     ${c.clima ? `<div class="cl">${climaTxt(c.clima)}</div>` : ''}${cv ? `<div class="s">${esc(cv.resumo)}</div>` : ''}</button>`;
 }
 function rodapeInicio() {
-  const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.achados || 0) - (a.achados || 0) || (b.carnaval ? b.carnaval.agito + b.carnaval.passeio : 0) - (a.carnaval ? a.carnaval.agito + a.carnaval.passeio : 0));
-  const ajuda = `<button class="icard help" data-ajuda><b>Como ler</b><p>Cada lugar tem uma nota de 0 a 100: preço, noite a pé, praia, conforto e qualidade. Verde é nota alta. Toque para entender.</p></button>`;
-  $('#sheetInner').innerHTML = `<div class="shead"><div class="seg2"><button data-aba="top" aria-pressed="${st.aba === 'top'}">💎 Achados de hoje</button><button data-aba="praias" aria-pressed="${st.aba === 'praias'}">🏖 Praias</button></div></div>
+  const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.cumprem || 0) - (a.cumprem || 0) || (b.carnaval ? b.carnaval.agito + b.carnaval.passeio : 0) - (a.carnaval ? a.carnaval.agito + a.carnaval.passeio : 0));
+  const ajuda = `<button class="icard help" data-ajuda><b>Como ler</b><p>Do mais barato ao mais caro. ✓ cumpre tudo; ? falta confirmar no anúncio; ✗ falha em algo. Toque para entender.</p></button>`;
+  $('#sheetInner').innerHTML = `<div class="shead"><div class="seg2"><button data-aba="top" aria-pressed="${st.aba === 'top'}">✓ Mais baratos hoje</button><button data-aba="praias" aria-pressed="${st.aba === 'praias'}">🏖 Praias</button></div></div>
     ${st.aba === 'top'
-      ? (D.top5.length || D.achados.length ? `<div class="rail" id="rail">${D.top5.map((i, k) => cardTop(i, k)).join('')}${D.achados.slice(0, 12).map(i => cardTop(i, 0, true)).join('')}${ajuda}</div>` : '<div class="hint">Ainda sem achados hoje. Veja as praias.</div>')
+      ? (D.top5.length || D.confirmar.length ? `<div class="rail" id="rail">${D.top5.map((i, k) => cardTop(i, k)).join('')}${D.confirmar.slice(0, 10).map(i => cardTop(i, 0, true)).join('')}${ajuda}</div>` : '<div class="hint">Nada hoje. Veja as praias.</div>')
       : `<div class="rail" id="rail">${praias.map(cardPraia).join('')}</div>`}`;
   $('#sheetInner').querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { st.aba = b.dataset.aba; rodapeInicio(); });
   const rail = $('#rail');
@@ -652,7 +697,7 @@ function miniCard(i) {
     : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio</span>`;
   return `<div class="mini${i.id === selId ? ' sel' : ''}" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(i.nome)}">
     <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 320))}')"><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}</div>
-    <div class="bd"><div class="srcs">${i.tc ? `<span class="medal">${i.tc}º da praia</span>` : i.ac ? '<span class="medal ach">💎 Achado</span>' : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
+    <div class="bd">${reqs(i)}<div class="srcs">${i.tc ? `<span class="medal ach">✓ ${i.tc}º da praia</span>` : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
     <div class="ttl">${esc(i.nome)}</div>
     <div class="meta">${esc([i.apto ? 'Apto' : '', i.praiaM != null ? (i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)) + ' da praia' : '', i.km != null ? km(i.km) + ' da festa' : '', ((i.bares || 0) + i.rest) ? ((i.bares || 0) + i.rest) + ' bares/rest.' : ''].filter(Boolean).join(' · '))}</div>
     <div class="pr">${preco}</div></div></div>`;
@@ -682,7 +727,7 @@ function ligarCards(root) {
   if (!root) return;
   root.querySelectorAll('[data-h]').forEach(b => b.onclick = e => { e.stopPropagation(); alternarSalvo(b.dataset.h); });
   root.querySelectorAll('[data-id]').forEach(el => {
-    el.onclick = () => abrir(el.dataset.id);
+    el.onclick = e => { if (!arrastouAgora(e)) abrir(el.dataset.id); };
     el.onkeydown = e => { if (e.key === 'Enter') abrir(el.dataset.id); };
     if (el.classList.contains('card')) el.onmouseenter = () => { if (innerWidth >= 900 && st.cidade) selecionar(el.dataset.id, false); };
   });
@@ -734,11 +779,10 @@ function cardGrande(i) {
   const preco = i.preco ? `<span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)} por pessoa · 7 noites</span>`
     : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio, costuma ser por dia</span>`;
   const fotos = i.fotos.slice(0, 5);
-  const rk = !st.cidade && !F.salvos && i.top ? i.top + 'º do dia' : i.tc ? i.tc + 'º da praia' : i.ac ? '💎 Achado' : '';
+  const rk = !st.cidade && !F.salvos && i.top ? i.top + 'º mais barato' : i.tc ? '✓ ' + i.tc + 'º da praia' : '';
   return `<article class="card" data-id="${i.id}" tabindex="0">
-    <div style="position:relative"><div class="gal">${fotos.map(f => `<img src="${esc(img(f, 720))}" alt="" loading="lazy" decoding="async">`).join('') || '<div style="width:100%"></div>'}</div>
-    ${rk ? `<span class="rank${!i.top && !i.tc ? ' ach' : ''}">${rk}</span>` : ''}<button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}${fotos.length > 1 ? `<span class="gcount">${fotos.length} fotos</span>` : ''}</div>
-    <div class="bd"><div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC[s]}</span>`).join('')}${fitTxt(i)}${fs.length > 1 ? '<span class="pp">mesmo imóvel em ' + fs.length + ' sites</span>' : ''}</div>
+    ${galeria(fotos, 720, `${rk ? `<span class="rank ach">${rk}</span>` : ''}<button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}`)}
+    <div class="bd">${reqs(i)}<div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC[s]}</span>`).join('')}${fitTxt(i)}${fs.length > 1 ? '<span class="pp">mesmo imóvel em ' + fs.length + ' sites</span>' : ''}</div>
       <div class="ttl">${esc(i.nome)}</div>
       <div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(CID[i.c].nome) ? i.bairro : '', CID[i.c].nome].filter(Boolean).join(' · '))}</div>
       ${chipsWhy(i, 6)}
@@ -752,13 +796,14 @@ function desenharLista() {
   const fontes = `Airbnb atualiza todo dia às 7h · Booking ${D.fontes.b ? dataBR(D.fontes.b) : 'desatualizado'} · OLX ${D.fontes.o ? dataBR(D.fontes.o) : 'desatualizado'}`;
   const rodape = `<p class="upd">${esc(textoAtualizado())} · ${fontes}</p>`;
   if (!st.cidade && !F.salvos) {
-    const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.achados || 0) - (a.achados || 0));
-    $('#list').innerHTML = `<div class="lhead"><div class="lrow">${VOLTA}<h2>Achados de hoje</h2></div>
-        <p>O melhor para vocês em todas as praias: barato, perto da praia e de bares, com ar e camas certas. <button class="lnk" data-ajuda>Como a nota funciona</button></p></div>
-      <div class="lsec">★ Top 5<small>Só apartamentos com nota alta, camas certas e ar, perto da praia e da noite.</small></div>
-      <div class="cards">${D.top5.map(cardGrande).join('') || '<div class="empty">Nenhum hoje.</div>'}</div>
-      ${D.achados.length ? `<div class="lsec">💎 Mais achados<small>Nota da família alta, até R$ 3.800 e boa avaliação. Confira camas e ar no anúncio.</small></div>
-      <div class="cards">${D.achados.map(cardGrande).join('')}</div>` : ''}
+    const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.cumprem || 0) - (a.cumprem || 0));
+    const cumprem = [...D.top5, ...D.achados];
+    $('#list').innerHTML = `<div class="lhead"><div class="lrow">${VOLTA}<h2>Mais baratos de hoje</h2></div>
+        <p>Do mais barato para o mais caro, entre os que servem para vocês. <button class="lnk" data-ajuda>Como funciona</button></p></div>
+      <div class="lsec">✓ Cumprem tudo<small>Apartamento, 3 quartos com 2 camas de casal, ar confirmado em todos os quartos, até 1 km da praia, bares ou festa a pé e nota alta.</small></div>
+      <div class="cards">${cumprem.map(cardGrande).join('') || '<div class="empty">Nenhum hoje.</div>'}</div>
+      ${D.confirmar.length ? `<div class="lsec">🔎 Baratos, falta confirmar<small>Até R$ 3.800 e nada contra, mas o anúncio não diz as camas de cada quarto ou se o ar está em todos. Vale mandar mensagem ao anfitrião.</small></div>
+      <div class="cards">${D.confirmar.map(cardGrande).join('')}</div>` : ''}
       <div class="lsec">🏖 Praias<small>Carnaval com base na programação de 2026 (a de 2027 sai em janeiro). Chuva: média de fevereiro de 2015 a 2025.</small></div>
       <div class="cards">${praias.map(c => `<div class="card" style="padding:4px 0">${cardPraia(c).replace('class="ccard"', 'class="ccard" style="width:100%;box-shadow:none"')}</div>`).join('')}</div>${rodape}
       <div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
@@ -768,7 +813,7 @@ function desenharLista() {
     if (c && !POR[c.id]) { $('#list').innerHTML = '<div class="lhead"><h2>' + esc(c.nome) + '</h2></div><div class="load">Carregando…</div>'; return; }
     const lista = atuais();
     $('#list').innerHTML = `<div class="lhead"><div class="lrow">${VOLTA}<h2>${c ? esc(c.nome) : 'Salvos'}</h2></div>
-      <p>${lista.length} de ${baseAtual().length} opções${c && c.achados ? ` · ${c.achados} achados 💎` : ''}${c && c.min ? ` · desde ${brl(c.min)}` : ''}</p>
+      <p>${lista.length} de ${baseAtual().length} opções${c && c.cumprem ? ` · ${c.cumprem} cumprem tudo` : ''}${c && c.min ? ` · desde ${brl(c.min)}` : ''}</p>
       <div class="chips"><button class="chip" id="lFilt">${ICON.filt.replace('<svg', '<svg width="16" height="16"')} Filtros${nf ? ' (' + nf + ')' : ''}</button>${chipsRapidos(RAPIDOS.length)}
         ${c ? `<button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button>` : ''}</div>
       <div class="chips ord"><span class="olbl">Ordem:</span>${ORDENS.map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}</div></div>
@@ -786,7 +831,6 @@ function desenharLista() {
   $('#lMapa').onclick = voltarMapa;
   $('#lVolta').onclick = voltarMapa;
   ligarCards($('#list'));
-  $('#list').querySelectorAll('.gal').forEach(g => g.onclick = e => { if (g.scrollLeft % g.clientWidth > 4) e.stopPropagation(); });
 }
 
 // ---------- detalhe ----------
@@ -801,7 +845,7 @@ function quebra(i, c) {
     ['🛏 Conforto', pc, 20, [FIT[i.fit] ? FIT[i.fit][1] : 'camas não informadas', i.ar ? 'ar em todos os quartos' : i.arNao ? 'ar só em parte dos quartos' : 'ar sem confirmação por quarto', i.apto ? 'apartamento' : (i.tipo || 'tipo não informado')].join(' · ')],
     ['⭐ Qualidade', pq, 10, [notaTxt(melhorNota(i)), i.ofertas.some(o => /Preferido/.test(o.extra)) ? 'Preferido dos hóspedes' : '', i.nv ? 'o anúncio diz: “' + i.nv + '”' : ''].filter(Boolean).join(' · ')],
   ];
-  const rot = i.top ? i.top + 'º no top 5 de hoje' : i.tc ? i.tc + 'º em ' + c.nome : i.ac ? '💎 Achado' : 'Nota da família';
+  const rot = i.top ? i.top + 'º mais barato que cumpre tudo' : i.tc ? i.tc + 'º mais barato em ' + c.nome : 'Nota da família';
   return `<div class="scorebox"><div class="head">${notaBadge(i, 'big')}<div><b>${esc(rot)}</b><span>Nota da família, de 0 a 100. <button class="lnk" data-ajuda>Como funciona</button></span></div></div>
     ${linhas.map(([t, v, m, x]) => `<div class="part"><span>${t}</span><span class="pbar"><i style="width:${Math.max(0, Math.min(100, Math.round(100 * v / m)))}%"></i></span><b>${v}/${m}</b><p>${esc(x)}</p></div>`).join('')}</div>`;
 }
@@ -843,12 +887,11 @@ function abrir(id, semHistorico) {
   const cl = c.clima;
   const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}${viz}${cl ? '<br>' + climaTxt(cl) + ' no carnaval (pancadas, quase sempre à tarde).' : ''}</div>` : '';
   const porque = quebra(i, c) + atencao(i);
-  $('#det').innerHTML = `<div class="gwrap"><div class="gal" id="dgal">${fotos.map(f => f ? `<img src="${esc(img(f, 960))}" alt="" decoding="async">` : '<div style="width:100%"></div>').join('')}</div>
-      ${fotos.length > 1 ? `<span class="gcount" id="dcount">1 / ${fotos.length}</span>` : ''}
+  $('#det').innerHTML = `<div class="gwrap">${galeria(fotos, 960)}
       <button class="back" id="dBack" aria-label="Voltar">${ICON.back}</button>
       <div class="acts"><button class="share" id="dShare" aria-label="Compartilhar">${ICON.share}</button><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div></div>
     <div class="in">
-      <div><h2>${esc(i.nome)}</h2><div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(c.nome) ? i.bairro : '', c.nome].filter(Boolean).join(' · '))}</div></div>
+      <div>${reqs(i)}<h2 style="margin-top:6px">${esc(i.nome)}</h2><div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(c.nome) ? i.bairro : '', c.nome].filter(Boolean).join(' · '))}</div></div>
       ${porque}
       <div class="facts">${i.quartos ? `<div class="fact"><b>${i.quartos}</b>quartos</div>` : ''}${i.camas ? `<div class="fact"><b>${esc(String(i.camas).replace(/^acomoda /, ''))}</b>${/^acomoda/.test(i.camas) ? 'pessoas' : 'no total'}</div>` : ''}${i.km != null ? `<div class="fact"><b>${km(i.km)}</b>do carnaval</div>` : ''}${i.praiaM != null ? `<div class="fact"><b>${i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)}</b>da praia</div>` : ''}<div class="fact"><b>${i.ofertas.length}</b>${i.ofertas.length > 1 ? 'sites' : 'site'}</div></div>
       ${i.nota ? `<div class="note"><b>Conferido por nós</b>${esc(i.nota)}</div>` : ''}
@@ -868,8 +911,6 @@ function abrir(id, semHistorico) {
     try { if (navigator.share) await navigator.share({ title: i.nome, text: `${i.nome} · ${melhor ? brl(melhor.total) + ' as 7 noites' : 'OLX'}`, url }); else { await navigator.clipboard.writeText(url); $('#dShare').setAttribute('aria-label', 'Link copiado'); } } catch {}
   };
   ligarCards($('#det'));
-  const g = $('#dgal'), cnt = $('#dcount');
-  if (cnt) g.onscroll = () => { cnt.textContent = (Math.round(g.scrollLeft / g.clientWidth) + 1) + ' / ' + fotos.length; };
   const mm = new maplibregl.Map({ container: 'dmap', style: 'https://tiles.openfreemap.org/styles/positron', center: [i.lng, i.lat], zoom: 14, interactive: false, attributionControl: false });
   const el = document.createElement('div'); el.className = 'pin sel'; el.textContent = i.preco ? mil(i.preco) : 'aqui';
   new maplibregl.Marker({ element: el }).setLngLat([i.lng, i.lat]).addTo(mm);
@@ -925,7 +966,7 @@ function abrirFiltros() {
   $('#filtros').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tmp.fontes[b.dataset.s] = !tmp.fontes[b.dataset.s]; if (!Object.values(tmp.fontes).some(Boolean)) tmp.fontes[b.dataset.s] = true; pintar(); });
   // fechar de qualquer jeito (X, fora, voltar do celular) aplica o que foi escolhido
   const aplicar = () => { Object.assign(F, tmp); fecharFiltros(); atualizar(); enquadrar(); };
-  $('#fClear').onclick = () => { Object.assign(tmp, { max: 0, perto: 0, q: {}, ordem: 'nf', fontes: { a: true, b: true, o: true } }); r.value = hi; pintar(); };
+  $('#fClear').onclick = () => { Object.assign(tmp, { max: 0, perto: 0, q: {}, ordem: 'pe', fontes: { a: true, b: true, o: true } }); r.value = hi; pintar(); };
   $('#fOk').onclick = aplicar; $('#fX').onclick = aplicar;
   $('#filtros').onclick = e => { if (e.target.id === 'filtros') aplicar(); };
   $('#filtros')._aplicar = aplicar;
@@ -937,13 +978,13 @@ function fecharFiltros(jaVoltou) {
   $('#filtros').classList.add('hide');
   if (!jaVoltou && history.state && history.state.m === 'f') history.back();
 }
-function limparFiltros() { Object.assign(F, { max: 0, perto: 0, q: {}, salvos: false, ordem: 'nf', fontes: { a: true, b: true, o: true } }); atualizar(); }
+function limparFiltros() { Object.assign(F, { max: 0, perto: 0, q: {}, salvos: false, ordem: 'pe', fontes: { a: true, b: true, o: true } }); atualizar(); }
 
 // ---------- como funciona ----------
 function abrirAjuda() {
   $('#ajuda').innerHTML = `<div class="fsheet ajuda" role="dialog" aria-modal="true" aria-label="Como funciona">
     <div class="fhead"><h3>Como funciona</h3><button class="xbtn" id="aX" aria-label="Fechar">✕</button></div>
-    <p>O site junta os aluguéis do Airbnb, do Booking e da OLX para 5 a 12 de fevereiro, para 6 pessoas, e dá a cada um uma <b>nota da família</b> de 0 a 100:</p>
+    <p>O site junta os aluguéis do Airbnb, do Booking e da OLX para 5 a 12 de fevereiro, para 6 pessoas. Cada um também ganha uma <b>nota da família</b> de 0 a 100, para comparar:</p>
     <ul class="aj">
       <li><b>💰 Preço, até 30 pontos.</b> Quanto mais barato, melhor. R$ 3.500 (a proposta do Rio) vale 24.</li>
       <li><b>🍻 Noite, até 25.</b> Bares, restaurantes e lanchonetes a até 500 m (mapa do OpenStreetMap) e a distância até a festa do carnaval.</li>
@@ -952,12 +993,13 @@ function abrirAjuda() {
       <li><b>⭐ Qualidade, até 10.</b> Nota dos hóspedes, selo de preferido e anúncio que fala em reformado ou novo.</li>
     </ul>
     <p>As praias que mais chovem no carnaval perdem até 2 pontos. Em todas chove em boa parte dos dias, quase sempre pancada à tarde.</p>
-    <p><b>💎 Achado</b>: nota 68 ou mais, até R$ 3.800, boa avaliação e bares ou festa perto. <b>Top 5</b>: os melhores apartamentos com camas certas e ar, no máximo 3 por praia.</p>
+    <p><b>A ordem é por preço</b>, do mais barato ao mais caro. <b>✓ Cumpre tudo</b> quer dizer: apartamento, 2 quartos de casal e camas para os outros 2, ar confirmado em todos os quartos, até 1 km da praia, bares ou festa a pé e nota alta. Quem tem algo para <b>? confirmar</b> (o anúncio não informa) conta como 6% mais caro por item, e quem falha em algo (<b>✗</b>) vai para o fim. Um lugar bem melhor pode passar na frente de outro até 10% mais barato.</p>
     <h4>Para navegar</h4>
     <ul class="aj">
       <li>Escolha uma praia no topo ou no mapa.</li>
-      <li>No mapa, cada etiqueta é o preço das 7 noites. <b>Verde</b> é nota alta e 💎 é achado. As bolinhas com número juntam vários: toque para aproximar.</li>
-      <li>Os botões rápidos (💎 Achados, Até R$ 3.500…) ligam e desligam com um toque.</li>
+      <li>No mapa, cada etiqueta é o preço das 7 noites. <b>Verde com ✓</b> cumpre tudo; os apagados falham em algo. As bolinhas com número juntam vários: toque para aproximar.</li>
+      <li>Nas fotos, use as setas ‹ › ou arraste para o lado.</li>
+      <li>Os botões rápidos (✓ Cumpre tudo, Até R$ 3.500…) ligam e desligam com um toque.</li>
       <li>Para voltar, use a seta <b>‹</b> ou o voltar do celular. ♥ guarda para comparar depois.</li>
     </ul>
     <h4>De onde vêm os preços</h4>
@@ -981,7 +1023,7 @@ function barra() {
   const c = st.cidade && CID[st.cidade];
   $('#bVolta').classList.toggle('hide', !c && !F.salvos);
   $('#tit').textContent = c ? c.nome : F.salvos ? 'Salvos' : 'Carnaval no litoral';
-  $('#sub').textContent = c ? [`${c.n} opções`, c.achados ? c.achados + ' achados 💎' : '', c.carnaval ? 'carnaval ' + AGITO[c.carnaval.agito] : ''].filter(Boolean).join(' · ')
+  $('#sub').textContent = c ? [`${c.n} opções`, c.cumprem ? c.cumprem + ' cumprem tudo' : '', c.carnaval ? 'carnaval ' + AGITO[c.carnaval.agito] : ''].filter(Boolean).join(' · ')
     : F.salvos ? `${salvos.size} ${salvos.size === 1 ? 'salvo' : 'salvos'}` : `5 a 12 fev · 6 pessoas · ${textoAtualizado() || '3 quartos'}`;
 }
 
@@ -1056,7 +1098,9 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 fetch('dados/resumo.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   D = d;
   D.cidades.forEach(c => CID[c.id] = c);
-  D.top5 = D.top5.map(conv); D.achados = (D.achados || []).map(conv); [...D.top5, ...D.achados].forEach(i => IM[i.id] = i);
+  D.top5 = D.top5.map(conv); D.achados = (D.achados || []).map(conv); D.confirmar = (D.confirmar || []).map(conv); [...D.top5, ...D.achados, ...D.confirmar].forEach(i => IM[i.id] = i);
+  // celular com a pagina antiga guardada: recarrega uma vez na versao nova
+  if (D.versao && D.versao !== VERSAO && !location.search.includes(D.versao)) { location.replace(location.pathname + '?v=' + D.versao + location.hash); return; }
   barra();
   contarSalvos();
   iniciarMapa();

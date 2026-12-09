@@ -326,6 +326,7 @@ for (const g of Object.values(grupos)) {
 // ---------- 9. nota da familia (0 a 100) e top do dia ----------
 // Preco 30 + noite (centrinho e carnaval a pe) 25 + praia 15 + conforto (camas, ar, apartamento) 20 + qualidade 10.
 const ALVO = 3500;
+const VERSAO_SITE = (() => { try { return fs.readFileSync(path.join(RAIZ, 'docs', 'versao.txt'), 'utf8').trim(); } catch { return ''; } })();
 const entre = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let k = 1; k < pts.length; k++) if (x <= pts[k][0]) { const [a, va] = pts[k - 1], [b, vb] = pts[k]; return va + (vb - va) * (x - a) / (b - a); } return pts[pts.length - 1][1]; };
 function notaFamilia(i) {
   if (!i.p) return null;
@@ -353,25 +354,47 @@ function notaFamilia(i) {
   return { total: Math.max(0, Math.round(preco + noite + praia + conforto + qual - chuva)), partes };
 }
 for (const i of saida) { const n = notaFamilia(i); if (n) { i.nf = n.total; i.np5 = n.partes; } }
-// achado: nota alta e barato, com nota boa dos hospedes
-for (const i of saida) if (i.nf >= 68 && i.np5[1] >= 8 && i.p <= 3800 && i._boa && i.fit !== 'nao' && i.ar !== -1) i.ac = 1;
-const serveTop = i => i.nf && i.np5[1] >= 10 && i.sg && i._boa && (i.fit === 'otimo' || i.fit === 'bom') && i.ar !== -1 && (CARNAVAL[i.c] || {}).agito >= 3;
-const top5 = [], porCid = {};
-for (const i of saida.filter(i => serveTop(i) && i.p <= 5000).sort((a, b) => b.nf - a.nf || a.p - b.p)) {
-  if ((porCid[i.c] || 0) >= 3) continue; porCid[i.c] = (porCid[i.c] || 0) + 1; top5.push(i); if (top5.length === 5) break;
+// Requisitos da familia. Preco e o criterio numero 1: entre os que cumprem tudo, do mais barato para o mais caro.
+//   tr 1 = cumpre tudo; tr 2 = nada contra, mas falta confirmar algo (camas, ar por quarto...); tr 3 = falha em algo
+function requisitos(i) {
+  const falta = [], nao = [];
+  if (i.fit === 'apertado' || i.fit === 'nao') nao.push('camas'); else if (!i.fit) falta.push('camas');
+  if (i.ar === -1) nao.push('ar'); else if (i.ar !== 2) falta.push('ar');
+  if (i.pm == null) falta.push('praia'); else if (i.pm > 1000) nao.push('praia');
+  if (i.np5 && i.np5[1] < 10) nao.push('noite');
+  if (!i._boa) (i.o.some(o => o.a >= 5) ? nao : falta).push('nota');
+  if (!i.sg) nao.push('apartamento');
+  return { falta, nao };
 }
+for (const i of saida) {
+  if (!i.p) { i.tr = 3; continue; }
+  const r = requisitos(i);
+  i.tr = r.nao.length ? 3 : r.falta.length ? 2 : 1;
+  if (r.falta.length) i.fl = r.falta;
+  if (r.nao.length) i.vi = r.nao;
+  // preco ponderado: o que for muito melhor (noite, praia, conforto, qualidade) pode passar na frente de um ate 10% mais barato
+  const q = i.np5 ? (i.np5[1] + i.np5[2] + i.np5[3] + i.np5[4]) / 70 : 0.5;
+  // cada coisa a confirmar pesa como 6% a mais no preco; quem falha em algo vai para o fim
+  i.pe = Math.round(i.p * (1.10 - 0.20 * q) * (1 + 0.06 * r.falta.length));
+}
+const ordemPreco = (a, b) => (a.tr === 3) - (b.tr === 3) || a.pe - b.pe;
+// achado: cumpre tudo e cabe no bolso
+for (const i of saida) if (i.tr === 1 && i.p <= 3800) i.ac = 1;
+const cumpre = saida.filter(i => i.tr === 1).sort(ordemPreco);
+const top5 = cumpre.slice(0, 5);
 top5.forEach((i, k) => { i.top = k + 1; });
 const top3 = {};
 for (const c of CIDADES) {
-  const l = saida.filter(i => i.c === c.id && serveTop(i)).sort((a, b) => b.nf - a.nf || a.p - b.p).slice(0, 3);
+  const l = cumpre.filter(i => i.c === c.id).slice(0, 3);
   top3[c.id] = l.map(i => i.id); l.forEach((i, k) => { i.tc = k + 1; });
 }
+const serveTop = i => i.tr === 1;
 
 // ---------- 10. candidatos para o detalhes.mjs ----------
 // Airbnb nao mostra camas nem o texto do ar na busca: abrimos a pagina dos que podem entrar no top.
 const candidatos = new Set(Object.keys(CURADORIA).filter(k => k[0] === 'a').map(k => k.slice(1)));
 saida.filter(i => i.p && (i.p <= 3800 || (i.sg && i.p <= 5000)) && i.o.some(o => o.s === 'a' && (o.r >= 4.6 || !o.a)))
-  .sort((a, b) => (b.nf || 0) - (a.nf || 0))
+  .sort((a, b) => a.p - b.p)
   .forEach(i => i.o.filter(o => o.s === 'a').forEach(o => candidatos.add(o.id)));
 fs.writeFileSync(path.join(DIR_DADOS, 'candidatos.json'), JSON.stringify([...candidatos]));
 
@@ -384,19 +407,22 @@ const cidades = CIDADES.map(c => {
   const l = saida.filter(x => x.c === c.id), p = l.filter(x => x.p).map(x => x.p);
   fs.writeFileSync(path.join(DOCS, c.id + '.json'), JSON.stringify(l.map(limpo)));
   return { id: c.id, nome: c.nome, lat: c.lat, lng: c.lng, zoom: c.zoom, n: l.length, min: p.length ? Math.min(...p) : null, med: mediana(p),
-    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, clima: CLIMA[c.id] || null, achados: l.filter(x => x.ac).length, top3: top3[c.id] };
+    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, clima: CLIMA[c.id] || null, achados: l.filter(x => x.ac).length, cumprem: l.filter(x => x.tr === 1).length, top3: top3[c.id] };
 });
 const status = lerJSON(path.join(DIR_DADOS, fonte.a.dia || '', 'airbnb_status.json'), {});
 fs.writeFileSync(path.join(DOCS, 'resumo.json'), JSON.stringify({
   gerado: new Date().toISOString(), viagem: VIAGEM, teto: TETO, fontes: { a: fonte.a.dia, b: fonte.b.dia, o: fonte.o.dia }, vencidos: { b: fonte.b.vencido || null, o: fonte.o.vencido || null }, airbnbQuando: status.quando || null,
   cidades, top5: top5.map(limpo),
-  achados: saida.filter(i => i.ac && !i.top).sort((a, b) => b.nf - a.nf || a.p - b.p).slice(0, 24).map(limpo),
+  achados: cumpre.slice(5, 29).map(limpo),
+  confirmar: saida.filter(i => i.tr === 2 && i.p <= 3800 && !(i.fl || []).includes('nota')).sort(ordemPreco).slice(0, 16).map(limpo),
+  versao: VERSAO_SITE,
 }));
 const antigo = path.join(RAIZ, 'docs', 'data.json'); if (fs.existsSync(antigo)) fs.unlinkSync(antigo);
 const multi = saida.filter(x => new Set(x.o.map(o => o.s)).size > 1).length;
 const fits = saida.reduce((m, i) => (m[i.fit || '?'] = (m[i.fit || '?'] || 0) + 1, m), {});
 console.log(`imoveis ${saida.length}; em mais de um site: ${multi} (foto ${porFoto}, local ${porLocal}); camas ${JSON.stringify(fits)}; candidatos ${candidatos.size}`);
-console.log('top 5:\n  ' + top5.map(i => `${i.nf} [${i.np5}] ${i.c} R$${i.p} ${i.t} ar${i.ar} ${i.fit} (${i.nb}b/${i.nc}r) praia${i.pm}m festa${i.km}km ${i.n}`).join('\n  '));
+console.log('cumprem tudo:', cumpre.length, '| falta confirmar:', saida.filter(i => i.tr === 2).length, '| ate 3500 cumprem:', cumpre.filter(i => i.p <= ALVO).length);
+console.log('top 5:\n  ' + top5.map(i => `pe${i.pe} ${i.nf} [${i.np5}] ${i.c} R$${i.p} ${i.t} ar${i.ar} ${i.fit} (${i.nb}b/${i.nc}r) praia${i.pm}m festa${i.km}km ${i.n}`).join('\n  '));
 console.log('achados:', saida.filter(i => i.ac).length, saida.filter(i => i.ac).sort((a, b) => b.nf - a.nf).slice(0, 12).map(i => `${i.nf} ${i.c} R$${i.p} ${i.t}`).join(' | '));
 console.log('servem pro top:', saida.filter(serveTop).length, '| ate 3500:', saida.filter(i => serveTop(i) && i.p <= ALVO).length, '| ar confirmado:', saida.filter(i => i.ar === 2).length, '| apto ate 3500:', saida.filter(i => i.sg && i.p <= ALVO).length);
 for (const c of cidades) console.log(c.id.padEnd(12), String(c.n).padStart(5), c.min, c.med, 'ate6k', c.ate6);
