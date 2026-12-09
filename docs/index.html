@@ -14,8 +14,8 @@
 <style>
 :root{
   --ink:#16181d; --ink2:#5b616e; --ink3:#8a909c; --line:#e7e8ec; --bg:#f6f6f8; --card:#fff;
-  --brand:#ff5a3c; --brand-ink:#c8361b; --good:#0f8a5f; --good-bg:#e6f5ee;
-  --a:#e5484d; --b:#1f55c7; --o:#7a2fd0;
+  --brand:#ff5a3c; --brand-ink:#c8361b; --good:#0f8a5f; --good-bg:#e6f5ee; --warn:#9a6700; --warn-bg:#fff4dc; --bad:#b42318; --bad-bg:#fdecea;
+  --a:#e5484d; --b:#1f55c7; --o:#7a2fd0; --party:#8b2fc9;
   --r:18px; --sh:0 6px 24px rgba(20,22,30,.14); --sh2:0 2px 10px rgba(20,22,30,.10);
   --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
 }
@@ -47,27 +47,29 @@ img{display:block}
 .chip[aria-pressed=true] small{color:#c9ccd3}
 
 /* ---------- pinos ---------- */
-.pin{font-weight:700;font-size:13px;background:var(--card);color:var(--ink);border-radius:999px;padding:5px 9px;box-shadow:0 1px 4px rgba(0,0,0,.28);white-space:nowrap;cursor:pointer;transition:transform .12s;display:flex;align-items:center;gap:4px;border:0}
+.pin{font-weight:700;font-size:13px;background:var(--card);color:var(--ink);border-radius:999px;padding:5px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px;border:0;transition:transform .12s}
 .pin:hover{transform:scale(1.06)}
-.pin.dot{width:12px;height:12px;padding:0;font-size:0;gap:0;border:2px solid #fff;background:var(--ink2)}
-.pin.dot.top3{background:var(--brand)} .pin.dot.olx{background:#9b6fe0} .pin.dot>*{display:none}
-.pin.dot.sel{width:auto;height:auto;padding:5px 9px;font-size:13px;gap:4px;border:0;background:var(--ink)} .pin.dot.sel>*{display:inline}
 .pin.olx{background:#f4effb;color:#4c1d95;font-weight:600}
-.pin.top3{background:var(--brand);color:#fff}
-.pin.sel{background:var(--ink);color:#fff;transform:scale(1.15);z-index:5}
+.pin.dest{background:var(--brand);color:#fff}
+.pin.sel{background:var(--ink);color:#fff;transform:scale(1.15);z-index:6}
+.pin .rk{font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:6px;padding:0 4px}
 .pin .h{color:var(--brand);font-size:11px}
-.pin.sel .h,.pin.top3 .h{color:#fff}
-.pin .m{font-size:10px;background:rgba(0,0,0,.08);border-radius:6px;padding:0 4px}
-.pin.sel .m,.pin.top3 .m{background:rgba(255,255,255,.22)}
-.cpin{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:6px 10px 7px;cursor:pointer;text-align:left;border:0;display:block}
-.cpin b{display:block;font-size:13px;font-weight:800}
-.cpin span{display:block;font-size:12px;color:var(--brand-ink);font-weight:700}
-.cpin.best{background:var(--brand)} .cpin.best b,.cpin.best span{color:#fff}
+.pin.sel .h,.pin.dest .h{color:#fff}
+.clu{display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:0}
+.clu b{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.clu span{margin-top:2px;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
+.party{display:flex;align-items:center;gap:5px;background:var(--party);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px 4px 6px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+.party i{font-style:normal;font-size:14px}
+.longe .party{padding:4px}.longe .party span{display:none}
+.tpin{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:14px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.tpin.sel{background:var(--ink);transform:scale(1.25)}
 .cwrap{display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:6px}
-.cwrap i{width:14px;height:14px;border-radius:50%;background:var(--brand);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:block}
-.cwrap .cpin{position:absolute;bottom:26px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:.15s}
-.cwrap.on{z-index:5}.cwrap.on .cpin{opacity:1;transform:none}.cwrap.on i{background:var(--ink);transform:scale(1.25)}
-@media (min-width:900px){.cwrap .cpin{opacity:1;transform:none;pointer-events:auto}}
+.cwrap i{width:12px;height:12px;border-radius:50%;background:var(--ink2);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:block}
+.cpin{position:absolute;bottom:22px;white-space:nowrap;pointer-events:none;background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:5px 9px 6px;text-align:left;opacity:0;transform:translateY(4px);transition:.15s}
+.cpin b{display:block;font-size:13px;font-weight:800}
+.cpin span{display:block;font-size:11px;color:var(--ink2);font-weight:600}
+.cwrap.on{z-index:5}.cwrap.on .cpin{opacity:1;transform:none}.cwrap.on i{background:var(--ink);transform:scale(1.2)}
+.cwrap:hover{z-index:6}.cwrap:hover .cpin{opacity:1;transform:none}
 
 /* ---------- painel de baixo ---------- */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;padding-bottom:calc(var(--bot) + 10px);pointer-events:none}
@@ -78,33 +80,60 @@ img{display:block}
 .pill.light{background:var(--card);color:var(--ink)}
 .pill svg{width:16px;height:16px}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.seg2{display:inline-flex;background:var(--card);border-radius:999px;box-shadow:var(--sh2);padding:3px;gap:2px}
+.seg2 button{height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink2)}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:#fff}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 4px;scrollbar-width:none;scroll-padding:0 12px}
 .rail::-webkit-scrollbar{display:none}
-.mini{flex:none;width:min(84vw,330px);scroll-snap-align:start;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);display:flex;overflow:hidden;cursor:pointer;text-align:left;outline-offset:2px;position:relative}
+.mini{flex:none;width:min(86vw,340px);scroll-snap-align:start;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);display:flex;overflow:hidden;cursor:pointer;text-align:left;outline-offset:2px;position:relative;min-height:128px}
 .mini.sel{outline:2.5px solid var(--ink)}
-.mini .ph{width:112px;flex:none;background:#e9eaee center/cover no-repeat;position:relative}
-.mini .bd{padding:10px 12px 11px;min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.mini .ph{width:108px;flex:none;background:#e9eaee center/cover no-repeat;position:relative}
+.mini .bd{padding:9px 12px 10px;min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .mini .ttl{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mini .meta{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .pr{margin-top:auto;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .price{font-weight:800;font-size:17px;letter-spacing:-.01em}
 .pp{font-size:12px;color:var(--ink2)}
-.srcs{display:flex;gap:4px;align-items:center}
+.srcs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .sd{font-size:10px;font-weight:800;color:#fff;border-radius:5px;padding:1px 5px;letter-spacing:.02em}
 .sd.a{background:var(--a)} .sd.b{background:var(--b)} .sd.o{background:var(--o)}
+.medal{font-size:10px;font-weight:800;border-radius:5px;padding:1px 6px;background:var(--brand);color:#fff}
 .drop{font-size:11px;font-weight:700;color:var(--good);background:var(--good-bg);border-radius:6px;padding:1px 6px}
+.fit{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.fit.otimo{background:var(--good-bg);color:var(--good)} .fit.bom{background:#e8f0fd;color:#1f4fae} .fit.apertado{background:var(--warn-bg);color:var(--warn)} .fit.nao{background:var(--bad-bg);color:var(--bad)}
 .heart{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .heart svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2.2}
 .heart[aria-pressed=true] svg{fill:var(--brand);stroke:var(--brand)}
 .mini .heart{top:6px;left:6px;right:auto;width:28px;height:28px}
 .mini .heart svg{width:15px;height:15px}
-.ccard.on{outline:2.5px solid var(--ink)}
-.ccard{flex:none;width:min(60vw,220px);scroll-snap-align:start;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;text-align:left;cursor:pointer}
-.ccard b{display:block;font-size:15px;font-weight:800}
-.ccard .big{font-size:20px;font-weight:800;color:var(--brand-ink);letter-spacing:-.01em;margin-top:2px}
-.ccard .s{font-size:12px;color:var(--ink2)}
 .hint{margin:0 12px 10px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;font-size:14px}
 .hint b{color:var(--brand-ink)}
+.shead{display:flex;align-items:center;gap:8px;padding:0 12px 8px}
+.shead .grow{flex:1}
+
+/* top 5 */
+.tcard{flex:none;width:min(86vw,340px);scroll-snap-align:start;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;cursor:pointer;text-align:left;position:relative;outline-offset:2px}
+.tcard.sel{outline:2.5px solid var(--ink)}
+.tcard .ph{height:112px;background:#e9eaee center/cover no-repeat;position:relative}
+.tcard .rank{position:absolute;left:10px;top:10px;background:var(--brand);color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:3px 9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tcard .cid{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:12px;border-radius:8px;padding:2px 8px}
+.tcard .bd{padding:10px 13px 12px;display:grid;gap:4px}
+.tcard .ttl{font-weight:700;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.why{display:flex;flex-wrap:wrap;gap:4px}
+.why span{font-size:11px;font-weight:600;background:var(--bg);border-radius:6px;padding:2px 6px;color:var(--ink2)}
+.why span.g{background:var(--good-bg);color:var(--good)}
+.why span.p{background:#f3e8fb;color:var(--party)}
+.ccard{flex:none;width:min(72vw,260px);scroll-snap-align:start;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;text-align:left;cursor:pointer;outline-offset:2px}
+.ccard.on{outline:2.5px solid var(--ink)}
+.ccard b{display:block;font-size:16px;font-weight:800}
+.ccard .big{font-size:13px;color:var(--ink2);margin-top:2px}
+.ccard .big strong{color:var(--brand-ink);font-size:16px}
+.ccard .s{font-size:12px;color:var(--ink2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.score{display:flex;gap:10px;font-size:12px;font-weight:600;margin-top:6px;flex-wrap:wrap}
+.score em{font-style:normal;letter-spacing:1px;color:var(--party)}
+.icard{flex:none;width:min(86vw,340px);scroll-snap-align:start;background:#faf5fe;border:1px solid #ead9f7;border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--ink2);text-align:left;cursor:pointer}
+.icard b{color:var(--party);font-size:14px;display:block}
+.icard p{margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- lista ---------- */
 .list{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(var(--top) + 0px) 0 calc(var(--bot) + 90px);-webkit-overflow-scrolling:touch}
@@ -113,20 +142,24 @@ img{display:block}
 .lhead p{margin:2px 0 0;color:var(--ink2);font-size:13px}
 .lhead .chips{padding:10px 16px 4px;margin:0 -16px}
 .lhead .chip{box-shadow:none;border:1px solid var(--line)}
+.lsec{padding:14px 16px 2px;font-size:17px;font-weight:800}
+.lsec small{display:block;font-size:12px;font-weight:500;color:var(--ink2)}
+.cinfo{margin:8px 16px 0;background:#faf5fe;border:1px solid #ead9f7;border-radius:14px;padding:12px 14px;font-size:13px;color:var(--ink2)}
+.cinfo b{color:var(--party)}
 .cards{display:grid;gap:18px;padding:8px 16px}
 .card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh2);cursor:pointer;position:relative}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:3/2;background:#e9eaee}
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
 .gcount{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px}
-.card .bd{padding:12px 14px 14px;display:grid;gap:3px}
+.card .rank{position:absolute;left:10px;top:10px;background:var(--brand);color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:3px 9px}
+.card .bd{padding:12px 14px 14px;display:grid;gap:4px}
 .card .ttl{font-weight:700;font-size:16px;line-height:1.3}
 .card .meta{font-size:13px;color:var(--ink2)}
-.card .row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:4px}
+.card .row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;background:#fff1ec;color:var(--brand-ink)}
 .badge.g{background:var(--good-bg);color:var(--good)}
 .empty{padding:40px 20px;text-align:center;color:var(--ink2)}
-.empty button{margin-top:12px}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + 18px);z-index:31}
 
 /* ---------- detalhe ---------- */
@@ -140,7 +173,8 @@ img{display:block}
 .det .acts .heart,.det .acts .share{position:static;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:var(--sh2)}
 .det .acts svg{width:19px;height:19px}
 .share svg{fill:none;stroke:var(--ink);stroke-width:2}
-.det .in{padding:16px 18px;display:grid;gap:14px;max-width:640px}
+.det .in{padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:640px}
+.det .in>*{min-width:0}
 .det h2{margin:0;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
 .det .meta{color:var(--ink2);font-size:14px;margin-top:4px}
 .facts{display:flex;gap:8px;flex-wrap:wrap}
@@ -148,7 +182,20 @@ img{display:block}
 .fact b{display:block;font-size:15px}
 .note{background:#fff7e8;border:1px solid #ffe2a8;border-radius:14px;padding:12px 14px;font-size:14px}
 .note b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9a6700;margin-bottom:2px}
-.cmp h3,.det h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.topbox{background:#fff1ec;border-radius:14px;padding:12px 14px;font-size:14px}
+.topbox b{display:block;color:var(--brand-ink);margin-bottom:6px}
+.det h3{margin:0 0 8px;font-size:16px;font-weight:800}
+.rooms{display:grid;gap:6px}
+.room{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px}
+.room span:first-child{font-weight:700}
+.room span:first-child{flex:none}
+.room span:last-child{color:var(--ink2);text-align:right;min-width:0}
+.box{border-radius:12px;padding:10px 12px;font-size:13px}
+.box.ok{background:var(--good-bg);color:#0b5e41}
+.box.warn{background:var(--warn-bg);color:#6b4a00}
+.box.bad{background:var(--bad-bg);color:var(--bad)}
+.box.party{background:#faf5fe;color:#4a1d6e;border:1px solid #ead9f7}
+.box q{display:block;font-style:italic;margin-top:4px;color:var(--ink2)}
 .offer{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;margin-bottom:8px}
 .offer.best{border:2px solid var(--ink)}
 .offer .lg{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none}
@@ -159,7 +206,7 @@ img{display:block}
 .offer .go{font-size:13px;font-weight:700;white-space:nowrap}
 .tag{font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .warn{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:12px;padding:10px 12px}
-.minimap{height:180px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.minimap{height:200px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .cta{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-top:1px solid var(--line);padding:12px 18px calc(var(--bot) + 12px);display:flex;align-items:center;gap:12px}
 .cta .p{flex:1}
 .cta .p b{display:block;font-size:18px;font-weight:800}
@@ -168,10 +215,10 @@ img{display:block}
 
 /* ---------- filtros ---------- */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.4);display:flex;align-items:flex-end;justify-content:center}
-.fsheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:8px 18px calc(var(--bot) + 18px);animation:up .2s ease-out}
+.fsheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:8px 18px calc(var(--bot) + 18px);animation:up .2s ease-out;max-height:92vh;overflow-y:auto}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
 .fsheet h3{margin:0 0 4px;font-size:18px;font-weight:800}
-.fgroup{padding:14px 0;border-bottom:1px solid var(--line)}
+.fgroup{padding:12px 0;border-bottom:1px solid var(--line)}
 .fgroup:last-of-type{border:0}
 .fgroup label.t{display:block;font-weight:700;margin-bottom:8px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
@@ -183,7 +230,8 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .fbtns button{flex:1;padding:14px;border-radius:14px;font-weight:800}
 .fbtns .clear{background:var(--bg)}
 .fbtns .ok{background:var(--ink);color:#fff}
-.upd{font-size:11px;color:var(--ink3);text-align:center;padding:16px 0 0}
+.upd{font-size:11px;color:var(--ink3);text-align:center;padding:16px 16px 0}
+.load{padding:16px;text-align:center;color:var(--ink2);font-weight:600}
 
 /* ---------- computador ---------- */
 @media (min-width:900px){
@@ -191,7 +239,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
   .list{left:0;right:auto;width:440px;box-shadow:var(--sh);z-index:18}
   .list .fab,.tools .lbtn{display:none}
   .sheet{left:440px}
-  .sheet .rail,.sheet .tools{display:none}
+  .sheet .rail,.sheet .tools,.sheet .shead,.sheet .hint{display:none}
   .det{left:auto;right:0;width:520px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
   .cta{left:auto;right:0;width:520px}
   .lhead{padding-top:calc(var(--top) + 118px)}
@@ -210,10 +258,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
   <nav class="chips" id="chips" aria-label="Praias"></nav>
 </header>
 
-<section class="sheet" id="sheet">
-  <div id="sheetInner"></div>
-</section>
-
+<section class="sheet" id="sheet"><div id="sheetInner"></div></section>
 <section class="list hide" id="list" aria-label="Lista de casas"></section>
 <section class="det hide" id="det" role="dialog" aria-modal="true"></section>
 <div id="cta" class="cta hide"></div>
@@ -227,12 +272,17 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
-const mil = v => v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(v);
+const mil = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(v);
+const rmil = v => v >= 1000 ? 'R$ ' + mil(v) : brl(v);
+const km = v => v == null ? '' : v < 1 ? Math.round(v * 1000 / 50) * 50 + ' m' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km';
 const SRC = { a: 'Airbnb', b: 'Booking', o: 'OLX' };
 const SRC_CURTO = { a: 'A', b: 'B', o: 'OLX' };
 const img = (u, w) => !u ? '' : u.includes('muscache.com') ? u + '?im_w=' + w : u.includes('bstatic.com') ? u.replace(/\/(square|max)\d+(x\d+)?\//, w > 600 ? '/max1024x768/' : '/max500/') : u;
-const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const dataBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const bolas = n => '●'.repeat(n) + '○'.repeat(5 - n);
+const AGITO = ['', 'parado', 'tranquilo', 'médio', 'animado', 'muito animado'];
+const FIT = { otimo: ['otimo', 'Camas ideais'], bom: ['bom', '2 camas de casal'], apertado: ['apertado', 'Camas apertadas'], nao: ['nao', 'Faltam camas'] };
 const ICON = {
   heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -242,33 +292,62 @@ const ICON = {
   filt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
 };
 
-// ---------- estado ----------
-let D, CID = {}, IM = {}, map, markers = [], selId = null;
-const F = { ordem: 'preco', max: 0, nota: false, fontes: { a: true, b: true, o: true }, salvos: false };
-const st = { cidade: null, lista: false };
-let salvos = new Set();
-try { salvos = new Set(JSON.parse(localStorage.getItem('litoral-salvos-v2') || localStorage.getItem('litoral-salvos') || '[]')); } catch {}
-const guardar = () => { try { localStorage.setItem('litoral-salvos-v2', JSON.stringify([...salvos])); } catch {} contarSalvos(); };
-const contarSalvos = () => { const n = [...salvos].filter(k => IM[k]).length; $('#nSalvos').textContent = n; $('#nSalvos').classList.toggle('hide', !n); };
+// ---------- dados ----------
+let D, CID = {}, IM = {}, POR = {}, CARGA = {}, map, markers = [], fixos = [], selId = null;
+const PREF = { '~': 'https://a0.muscache.com/im/pictures/', '^': 'https://cf.bstatic.com/xdata/images/hotel/', '!': 'https://img.olx.com.br/images/' };
+const foto = f => PREF[f[0]] ? PREF[f[0]] + f.slice(1) : f;
+function urlOferta(o) {
+  const v = D.viagem;
+  if (o.s === 'a') return `https://www.airbnb.com.br/rooms/${o.id}?adults=${v.adultos}&check_in=${v.checkin}&check_out=${v.checkout}`;
+  if (o.s === 'b') return `https://www.booking.com/hotel/br/${o.id}.pt-br.html?checkin=${v.checkin}&checkout=${v.checkout}&group_adults=${v.adultos}&no_rooms=1&group_children=0`;
+  return /^https?:/.test(o.u || '') ? o.u : 'https://sp.olx.com.br/' + (o.u || '');
+}
+function conv(r) {
+  return { id: r.id, c: r.c, lat: r.lat, lng: r.lng, aprox: r.ap || 0, nome: r.n, tipo: r.t, bairro: r.b, quartos: r.q, camas: r.cm,
+    fotos: (r.f || []).map(foto), preco: r.p || null, km: r.km, fit: r.fit || null, qs: r.qs || null, ar: !!r.ar, arTxt: r.at || '', beira: !!r.bm, arOlx: !!r.ao,
+    nota: r.nt || '', sc: r.sc || null, top: r.top || 0, tc: r.tc || 0,
+    ofertas: r.o.map(o => ({ s: o.s, id: o.id, nome: o.n || '', total: o.p || null, diaria: o.d || null, nota: o.r ?? null, aval: o.a || 0, extra: o.x || '', antes: o.an || null, url: urlOferta(o) })) };
+}
+function carregar(c) {
+  if (!CARGA[c]) CARGA[c] = fetch('dados/' + c + '.json', { cache: 'no-cache' }).then(r => r.json()).then(l => { POR[c] = l.map(conv); POR[c].forEach(i => IM[i.id] = i); return POR[c]; });
+  return CARGA[c];
+}
+const carregarTudo = () => Promise.all(D.cidades.filter(c => c.n).map(c => carregar(c.id)));
 
-const notaBoa = i => i.ofertas.some(o => (o.s === 'a' && o.nota >= 4.8 && o.aval >= 5) || (o.s === 'b' && o.nota >= 9 && o.aval >= 3));
-const notaTxt = o => o.nota == null ? 'Sem avaliações' : (o.s === 'b' ? 'Nota ' + o.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) : '★ ' + o.nota.toLocaleString('pt-BR', { minimumFractionDigits: 2 }).replace(/0$/, '')) + ' (' + o.aval + ')';
+// ---------- estado ----------
+const F = { ordem: 'reco', max: 0, nota: false, camas: false, perto: 0, fontes: { a: true, b: true, o: true }, salvos: false };
+const st = { cidade: null, lista: false, aba: 'top' };
+let salvos = new Set();
+try { salvos = new Set(JSON.parse(localStorage.getItem('litoral-salvos-v2') || '[]')); } catch {}
+const guardar = () => { try { localStorage.setItem('litoral-salvos-v2', JSON.stringify([...salvos])); } catch {} contarSalvos(); };
+const contarSalvos = () => { const n = salvos.size; $('#nSalvos').textContent = n; $('#nSalvos').classList.toggle('hide', !n); };
+
+const notaBoa = i => i.ofertas.some(o => (o.s === 'a' && o.nota >= 4.7 && o.aval >= 5) || (o.s === 'b' && o.nota >= 8.5 && o.aval >= 5));
+const notaTxt = o => !o || o.nota == null || !o.aval ? 'Sem avaliações' : (o.s === 'b' ? 'Nota ' + o.nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) : '★ ' + o.nota.toLocaleString('pt-BR', { minimumFractionDigits: 2 }).replace(/0$/, '')) + ' (' + o.aval + ')';
+const melhorNota = i => i.ofertas.filter(o => o.aval).sort((x, y) => (y.s === 'b' ? y.nota / 2 : y.nota) - (x.s === 'b' ? x.nota / 2 : x.nota))[0];
 const queda = i => { const o = i.ofertas.find(x => x.total && x.antes && x.antes > x.total); return o ? o.antes - o.total : 0; };
+const pontoCarnaval = i => { const cv = (CID[i.c] || {}).carnaval; if (!cv) return null; let m = null, dm = 1e9; for (const p of cv.pontos) { const d = Math.hypot(p.lat - i.lat, (p.lng - i.lng) * Math.cos(i.lat * Math.PI / 180)); if (d < dm) { dm = d; m = p; } } return m; };
 
 function filtrar(base) {
   let r = base.filter(i => i.ofertas.some(o => F.fontes[o.s]));
   if (F.salvos) r = r.filter(i => salvos.has(i.id));
   if (F.max) r = r.filter(i => i.preco && i.preco <= F.max);
   if (F.nota) r = r.filter(notaBoa);
-  const semPreco = 9e9;
-  if (F.ordem === 'preco') r.sort((x, y) => (x.preco || semPreco) - (y.preco || semPreco));
-  else if (F.ordem === 'nota') r.sort((x, y) => (Math.max(...y.ofertas.map(o => o.s === 'b' ? (o.nota || 0) / 2 : o.nota || 0))) - (Math.max(...x.ofertas.map(o => o.s === 'b' ? (o.nota || 0) / 2 : o.nota || 0))));
-  else if (F.ordem === 'queda') r.sort((x, y) => queda(y) - queda(x));
-  // escolhidas a dedo sempre primeiro
-  return r.sort((x, y) => (y.nota ? 1 : 0) - (x.nota ? 1 : 0));
+  if (F.camas) r = r.filter(i => i.fit === 'otimo' || i.fit === 'bom');
+  if (F.perto) r = r.filter(i => i.km != null && i.km <= F.perto);
+  const X = 9e9;
+  const ord = {
+    reco: (x, y) => (x.tc || 99) - (y.tc || 99) || (x.sc || X) - (y.sc || X) || (x.preco || X) - (y.preco || X),
+    preco: (x, y) => (x.preco || X) - (y.preco || X),
+    nota: (x, y) => { const a = melhorNota(x), b = melhorNota(y); return (b ? (b.s === 'b' ? b.nota / 2 : b.nota) : 0) - (a ? (a.s === 'b' ? a.nota / 2 : a.nota) : 0); },
+    perto: (x, y) => (x.km ?? X) - (y.km ?? X),
+    queda: (x, y) => queda(y) - queda(x),
+  }[F.ordem];
+  return r.sort(ord);
 }
-const atuais = () => filtrar(D.imoveis.filter(i => !st.cidade || i.c === st.cidade));
-const filtrosAtivos = () => (F.max ? 1 : 0) + (F.nota ? 1 : 0) + (F.salvos ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'preco' ? 1 : 0);
+const baseAtual = () => F.salvos ? Object.values(POR).flat() : st.cidade ? (POR[st.cidade] || []) : [];
+const atuais = () => filtrar(baseAtual());
+const filtrosAtivos = () => (F.max ? 1 : 0) + (F.nota ? 1 : 0) + (F.camas ? 1 : 0) + (F.perto ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'reco' ? 1 : 0);
 
 // ---------- mapa ----------
 function iniciarMapa() {
@@ -278,8 +357,9 @@ function iniciarMapa() {
     attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false,
   });
   map.touchZoomRotate.disableRotation();
-  let tz; map.on('zoom', () => { clearTimeout(tz); tz = setTimeout(arrumarPinos, 60); });
-  map.on('zoomend', arrumarPinos);
+  const longe = () => map.getContainer().classList.toggle('longe', map.getZoom() < 14.5);
+  map.on('zoom', longe); map.on('load', longe);
+  let t; map.on('moveend', () => { clearTimeout(t); t = setTimeout(() => { if (st.cidade || F.salvos) desenharPinos(); }, 30); });
   map.on('style.load', () => {
     for (const l of map.getStyle().layers) {
       if (l.type === 'fill' && /water/.test(l.id)) map.setPaintProperty(l.id, 'fill-color', '#bfe2ef');
@@ -290,124 +370,220 @@ function iniciarMapa() {
 }
 function pad() {
   const desk = innerWidth >= 900;
-  const sh = $('#sheet').offsetHeight || 180;
-  return desk ? { top: 40, bottom: 40, left: 480, right: 40 } : { top: 130, bottom: sh + 10, left: 20, right: 20 };
+  const sh = $('#sheet').offsetHeight || 200;
+  return desk ? { top: 40, bottom: 40, left: 480, right: 40 } : { top: 130, bottom: sh + 10, left: 24, right: 24 };
 }
 function limparPinos() { markers.forEach(m => m.remove()); markers = []; }
-function pinosCidades() {
-  limparPinos();
-  const ord = D.cidades.filter(c => c.min).sort((a, b) => a.med - b.med);
+function limparFixos() { fixos.forEach(m => m.remove()); fixos = []; }
+function marcador(el, lng, lat, z) { const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map); if (z) el.style.zIndex = z; return m; }
+
+// tela inicial: praias como pontos + top 5 numerado
+function pinosInicio() {
+  limparPinos(); limparFixos();
   for (const c of D.cidades) {
     if (!c.n) continue;
     const el = document.createElement('button');
     el.className = 'cwrap';
-    el.innerHTML = `<span class="cpin${ord[0] && ord[0].id === c.id ? ' best' : ''}"><b>${esc(c.nome)}</b><span>${c.min ? 'desde ' + mil(c.min) : c.n + ' anúncios'}</span></span><i></i>`;
+    el.innerHTML = `<span class="cpin"><b>${esc(c.nome)}</b><span>${c.carnaval ? 'Carnaval ' + AGITO[c.carnaval.agito] : ''}${c.min ? ' · desde ' + mil(c.min) : ''}</span></span><i></i>`;
     el.setAttribute('aria-label', `${c.nome}, ${c.n} opções`);
     el.onclick = e => { e.stopPropagation(); irCidade(c.id); };
-    const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([c.lng, c.lat]).addTo(map);
-    m._c = c.id;
-    markers.push(m);
+    const m = marcador(el, c.lng, c.lat); m._c = c.id; markers.push(m);
   }
+  D.top5.forEach((i, k) => {
+    const el = document.createElement('button');
+    el.className = 'tpin'; el.textContent = k + 1; el.setAttribute('aria-label', `Top ${k + 1}: ${i.nome}`);
+    el.onclick = e => { e.stopPropagation(); marcarTop(i.id, true); };
+    const m = marcador(el, i.lng, i.lat, 8); m._t = i.id; markers.push(m);
+  });
 }
 function marcarCidade(id) {
   markers.forEach(m => { if (m._c) m.getElement().classList.toggle('on', m._c === id); });
   document.querySelectorAll('.ccard').forEach(el => el.classList.toggle('on', el.dataset.c === id));
 }
-function pinosImoveis(lista) {
-  limparPinos();
-  const baratos = new Set(lista.filter(i => i.preco).sort((a, b) => a.preco - b.preco).slice(0, 3).map(i => i.id));
-  for (const i of lista) {
-    const el = document.createElement('button');
-    const olx = !i.preco;
-    const multi = new Set(i.ofertas.map(o => o.s)).size;
-    el.className = 'pin' + (olx ? ' olx' : '') + (baratos.has(i.id) ? ' top3' : '') + (i.id === selId ? ' sel' : '');
-    el.dataset.id = i.id;
-    const d = olx ? (i.ofertas[0].diaria ? mil(i.ofertas[0].diaria) + '/dia' : 'OLX') : mil(i.preco);
-    el.innerHTML = (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d) + (multi > 1 ? `<span class="m">${multi} sites</span>` : '');
-    el.setAttribute('aria-label', `${i.nome}, ${d}`);
-    el.onclick = e => { e.stopPropagation(); if (selId === i.id && innerWidth < 900) abrir(i.id); else selecionar(i.id, true); };
-    const m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([i.lng, i.lat]).addTo(map);
-    m._id = i.id; m._w = d.length * 8.2 + (multi > 1 ? 40 : 18) + (salvos.has(i.id) ? 12 : 0);
-    m._p = (baratos.has(i.id) ? 0 : 10) + (salvos.has(i.id) ? -5 : 0) + (olx ? 1e6 : i.preco / 1e5);
-    markers.push(m);
-  }
-  arrumarPinos();
-}
-function arrumarPinos() {
-  const ps = markers.filter(m => m._id).sort((a, b) => (a._id === selId ? -1 : b._id === selId ? 1 : a._p - b._p));
-  const ocup = [];
-  for (const m of ps) {
-    const p = map.project(m.getLngLat()), w = m._w, h = 30;
-    const box = [p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2];
-    const bate = ocup.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
-    m.getElement().classList.toggle('dot', bate && m._id !== selId);
-    if (!bate || m._id === selId) ocup.push(box);
-  }
-}
-function marcarPino(id) {
-  for (const m of markers) {
-    const el = m.getElement();
-    if (!el.classList.contains('pin')) continue;
-    const s = m._id === id;
-    el.classList.toggle('sel', s);
-    el.style.zIndex = s ? 10 : '';
-  }
-  arrumarPinos();
+function marcarTop(id, rolar) {
+  selId = id;
+  markers.forEach(m => { if (m._t) m.getElement().classList.toggle('sel', m._t === id); });
+  const cards = document.querySelectorAll('.tcard');
+  cards.forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  marcarCidade(null);
+  if (rolar) { const el = document.querySelector(`.tcard[data-id="${CSS.escape(id)}"]`); if (el) el.parentElement.scrollTo({ left: el.offsetLeft - 12, behavior: 'smooth' }); }
 }
 
-// ---------- telas ----------
+// cidade: agrupa imoveis proximos num circulo com quantidade e menor preco
+function rotulo(i) {
+  if (i.preco) return mil(i.preco);
+  return i.ofertas[0].diaria ? mil(i.ofertas[0].diaria) + '/dia' : 'OLX';
+}
+function desenharPinos() {
+  limparPinos();
+  const lista = atuais();
+  const z = map.getZoom(), W = 512 * 2 ** z;
+  const b = map.getBounds(), mx = (b.getEast() - b.getWest()) * .15, my = (b.getNorth() - b.getSouth()) * .15;
+  const dentro = i => i.lng > b.getWest() - mx && i.lng < b.getEast() + mx && i.lat > b.getSouth() - my && i.lat < b.getNorth() + my;
+  const destaque = i => i.id === selId || (i.tc && i.tc <= 3) || i.top || salvos.has(i.id);
+  const pts = lista.filter(dentro).map(i => { const p = maplibregl.MercatorCoordinate.fromLngLat([i.lng, i.lat]); return { i, x: p.x * W, y: p.y * W }; });
+  const soltos = pts.filter(p => destaque(p.i));
+  const resto = pts.filter(p => !destaque(p.i)).sort((a, b) => (a.i.preco || 9e9) - (b.i.preco || 9e9));
+  const RX = z >= 17 ? 0 : 82, RY = 54;
+  const grupos = [];
+  if (!RX) resto.forEach(p => grupos.push([p]));
+  else {
+    const grade = new Map(), chave = (gx, gy) => gx + ':' + gy;
+    for (const p of resto) { const k = chave(Math.floor(p.x / RX), Math.floor(p.y / RY)); (grade.get(k) || grade.set(k, []).get(k)).push(p); }
+    const usado = new Set();
+    for (const p of resto) {
+      if (usado.has(p)) continue;
+      const g = [p]; usado.add(p);
+      const gx = Math.floor(p.x / RX), gy = Math.floor(p.y / RY);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const q of grade.get(chave(gx + dx, gy + dy)) || []) {
+        if (usado.has(q)) continue;
+        if (((q.x - p.x) / RX) ** 2 + ((q.y - p.y) / RY) ** 2 <= 1) { g.push(q); usado.add(q); }
+      }
+      grupos.push(g);
+    }
+  }
+  // segunda passada: junta grupos cujos centros ficaram colados
+  if (RX) {
+    const cen = g => [g.reduce((s, p) => s + p.x, 0) / g.length, g.reduce((s, p) => s + p.y, 0) / g.length];
+    grupos.sort((a, b) => b.length - a.length);
+    for (let k = 0; k < grupos.length; k++) {
+      if (!grupos[k]) continue;
+      const [ax, ay] = cen(grupos[k]);
+      for (let j = k + 1; j < grupos.length; j++) {
+        if (!grupos[j]) continue;
+        const [bx, by] = cen(grupos[j]);
+        if (((bx - ax) / RX) ** 2 + ((by - ay) / RY) ** 2 < 1) { grupos[k].push(...grupos[j]); grupos[j] = null; }
+      }
+    }
+  }
+  for (const g of grupos.filter(Boolean)) {
+    if (g.length === 1) { pinoImovel(g[0].i); continue; }
+    const n = g.length, min = Math.min(...g.map(p => p.i.preco || 9e9));
+    const lng = g.reduce((s, p) => s + p.i.lng, 0) / n, lat = g.reduce((s, p) => s + p.i.lat, 0) / n;
+    const el = document.createElement('button');
+    el.className = 'clu';
+    const d = Math.round(Math.min(48, 28 + Math.sqrt(n) * 3));
+    el.innerHTML = `<b style="width:${d}px;height:${d}px">${n}</b>${min < 9e9 ? `<span>desde ${mil(min)}</span>` : ''}`;
+    el.setAttribute('aria-label', `${n} imóveis aqui, a partir de ${min < 9e9 ? brl(min) : 'consulta'}. Toque para aproximar`);
+    el.onclick = e => {
+      e.stopPropagation();
+      const bb = new maplibregl.LngLatBounds(); g.forEach(p => bb.extend([p.i.lng, p.i.lat]));
+      map.fitBounds(bb, { padding: pad(), maxZoom: Math.max(z + 2, 15), duration: 600 });
+    };
+    markers.push(marcador(el, lng, lat, 2));
+  }
+  soltos.sort((a, b) => (a.i.id === selId) - (b.i.id === selId)).forEach(p => pinoImovel(p.i));
+}
+function pinoImovel(i) {
+  const el = document.createElement('button');
+  const olx = !i.preco;
+  el.className = 'pin' + (olx ? ' olx' : '') + (i.tc && i.tc <= 3 || i.top ? ' dest' : '') + (i.id === selId ? ' sel' : '');
+  const d = rotulo(i);
+  el.innerHTML = (i.tc && i.tc <= 3 ? `<span class="rk">${i.tc}º</span>` : '') + (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d);
+  el.setAttribute('aria-label', `${i.nome}, ${d}`);
+  el.onclick = e => { e.stopPropagation(); if (selId === i.id && innerWidth < 900) abrir(i.id); else selecionar(i.id, true); };
+  const m = marcador(el, i.lng, i.lat, i.id === selId ? 10 : i.tc ? 6 : 3); m._id = i.id;
+  markers.push(m);
+}
+function pinoCarnaval(c) {
+  limparFixos();
+  const cv = CID[c].carnaval; if (!cv) return;
+  for (const p of cv.pontos) {
+    const el = document.createElement('div'); el.className = 'party';
+    el.innerHTML = `<i>🎉</i><span>${esc(p.nome)}</span>`; el.title = 'Carnaval: ' + p.nome;
+    fixos.push(marcador(el, p.lng, p.lat, 1));
+  }
+}
+
+// ---------- tela inicial ----------
 function chips() {
-  const ord = [...D.cidades].filter(c => c.n);
-  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade}" data-c="">Litoral todo</button>` +
-    ord.map(c => `<button class="chip" aria-pressed="${st.cidade === c.id}" data-c="${c.id}">${esc(c.nome)} ${c.min ? `<small>${mil(c.min)}</small>` : ''}</button>`).join('');
-  $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => b.dataset.c ? irCidade(b.dataset.c) : irLitoral());
+  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade && !F.salvos}" data-c="">★ Top 5</button>` +
+    D.cidades.filter(c => c.n).map(c => `<button class="chip" aria-pressed="${st.cidade === c.id}" data-c="${c.id}">${esc(c.nome)} ${c.min ? `<small>${mil(c.min)}</small>` : ''}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => b.dataset.c ? irCidade(b.dataset.c) : irInicio());
   const sel = $('#chips [aria-pressed=true]');
   if (sel) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function textoAtualizado() {
-  if (!D.airbnbQuando) return '';
-  const d = new Date(D.airbnbQuando), h = new Date();
+  const q = D.airbnbQuando || D.gerado; if (!q) return '';
+  const d = new Date(q), h = new Date();
   const dia = d.toDateString() === h.toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   return `Preços de ${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 }
-function rodapeLitoral() {
-  const ord = D.cidades.filter(c => c.med).sort((a, b) => a.med - b.med);
-  const b = ord[0], caro = ord[ord.length - 1];
-  $('#sheetInner').innerHTML =
-    `<div class="hint"><b>${esc(b.nome)}</b> é a praia mais em conta: casa típica por <b>${mil(b.med)}</b> as 7 noites. Em ${esc(caro.nome)}, ${mil(caro.med)}.</div>
-     <div class="rail" id="rail">${ord.map(c => `<button class="ccard" data-c="${c.id}"><b>${esc(c.nome)}</b><div class="big">${mil(c.min)}</div><div class="s">mais barato · típico ${mil(c.med)}</div><div class="s">${c.n} opções</div></button>`).join('')}</div>`;
+function porques(i) {
+  const r = [];
+  if (i.fit === 'otimo') r.push(['g', 'camas certas para 6']);
+  else if (i.fit === 'bom') r.push(['g', '2 camas de casal']);
+  const p = pontoCarnaval(i);
+  if (i.km != null) r.push(['p', km(i.km) + ' do carnaval']);
+  const n = melhorNota(i); if (n) r.push(['', notaTxt(n)]);
+  if (i.ar) r.push(['g', 'ar em todos os quartos']);
+  if (i.beira) r.push(['', 'beira-mar']);
+  return r;
+}
+function cardTop(i, k) {
+  return `<div class="tcard" data-id="${i.id}" role="button" tabindex="0" aria-label="${k + 1}º: ${esc(i.nome)}">
+    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 480))}')"><span class="rank">${k + 1}º</span><span class="cid">${esc(CID[i.c].nome)}</span>
+      <button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div>
+    <div class="bd"><div class="ttl">${esc(i.nome)}</div>
+      <div class="why">${porques(i).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      <div class="pr" style="display:flex;align-items:baseline;gap:6px"><span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)}/pessoa · 7 noites</span></div></div></div>`;
+}
+function cardPraia(c) {
+  const cv = c.carnaval;
+  return `<button class="ccard" data-c="${c.id}"><b>${esc(c.nome)}</b>
+    <div class="big">${c.min ? `desde <strong>${mil(c.min)}</strong> · típico ${mil(c.med)}` : c.n + ' anúncios'}</div>
+    ${cv ? `<div class="score"><span>Carnaval <em>${bolas(cv.agito)}</em></span><span>Passeio <em>${bolas(cv.passeio)}</em></span></div><div class="s">${esc(cv.resumo)}</div>` : ''}</button>`;
+}
+function rodapeInicio() {
+  const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.carnaval ? b.carnaval.agito + b.carnaval.passeio : 0) - (a.carnaval ? a.carnaval.agito + a.carnaval.passeio : 0) || a.med - b.med);
+  $('#sheetInner').innerHTML = `<div class="shead"><div class="seg2"><button data-aba="top" aria-pressed="${st.aba === 'top'}">★ Top 5 de hoje</button><button data-aba="praias" aria-pressed="${st.aba === 'praias'}">Praias e carnaval</button></div></div>
+    ${st.aba === 'top'
+      ? (D.top5.length ? `<div class="rail" id="rail">${D.top5.map(cardTop).join('')}</div>` : '<div class="hint">Ainda sem casas que cumprem tudo. Veja as praias.</div>')
+      : `<div class="rail" id="rail">${praias.map(cardPraia).join('')}</div>`}`;
+  $('#sheetInner').querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { st.aba = b.dataset.aba; rodapeInicio(); });
   const rail = $('#rail');
-  rail.querySelectorAll('.ccard').forEach(b => b.onclick = () => irCidade(b.dataset.c));
-  let t; rail.onscroll = () => { clearTimeout(t); t = setTimeout(() => {
-    const r = rail.getBoundingClientRect(); let m = null, dm = 1e9;
-    rail.querySelectorAll('.ccard').forEach(el => { const d = Math.abs(el.getBoundingClientRect().left - r.left - 12); if (d < dm) { dm = d; m = el; } });
-    if (m) marcarCidade(m.dataset.c); }, 100); };
-  setTimeout(() => marcarCidade(ord[0].id), 50);
+  if (rail) {
+    rail.querySelectorAll('.ccard').forEach(b => b.onclick = () => irCidade(b.dataset.c));
+    ligarCards(rail);
+    let t; rail.onscroll = () => { clearTimeout(t); t = setTimeout(() => {
+      const r = rail.getBoundingClientRect(); let m = null, dm = 1e9;
+      rail.querySelectorAll('.ccard,.tcard').forEach(el => { const d = Math.abs(el.getBoundingClientRect().left - r.left - 12); if (d < dm) { dm = d; m = el; } });
+      if (!m) return; if (m.dataset.c) marcarCidade(m.dataset.c); else marcarTop(m.dataset.id, false); }, 100); };
+    setTimeout(() => { if (st.aba === 'top' && D.top5[0]) marcarTop(D.top5[0].id, false); else if (praias[0]) marcarCidade(praias[0].id); }, 60);
+  }
   ajustarAltura();
 }
+
+// ---------- cidade ----------
+function fitTxt(i) { const f = FIT[i.fit]; return f ? `<span class="fit ${f[0]}">${f[1]}</span>` : ''; }
 function miniCard(i) {
-  const q = queda(i);
-  const fs = [...new Set(i.ofertas.map(o => o.s))];
+  const q = queda(i), fs = [...new Set(i.ofertas.map(o => o.s))];
   const preco = i.preco ? `<span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)}/pessoa</span>`
-    : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">no anúncio, ver valor</span>`;
+    : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio</span>`;
   return `<div class="mini${i.id === selId ? ' sel' : ''}" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(i.nome)}">
     <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 320))}')"><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div>
-    <div class="bd"><div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
-    <div class="ttl">${esc(i.nome)}</div><div class="meta">${esc([i.quartos ? i.quartos + ' quartos' : '', i.camas, notaTxt(i.ofertas[0])].filter(Boolean).join(' · '))}</div>
+    <div class="bd"><div class="srcs">${i.tc ? `<span class="medal">${i.tc}º da praia</span>` : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
+    <div class="ttl">${esc(i.nome)}</div>
+    <div class="meta">${esc([i.km != null ? km(i.km) + ' do carnaval' : '', i.quartos ? i.quartos + ' quartos' : '', notaTxt(melhorNota(i))].filter(Boolean).join(' · '))}</div>
     <div class="pr">${preco}</div></div></div>`;
 }
+function cardInfoCidade(c) {
+  const cv = c.carnaval; if (!cv) return '';
+  return `<button class="icard" id="bInfo"><b>🎉 Carnaval ${AGITO[cv.agito]} · passeio ${bolas(cv.passeio)}</b><p>${esc(cv.resumo)}</p></button>`;
+}
 function rodapeCidade() {
-  const lista = atuais();
   const c = CID[st.cidade];
-  const nf = filtrosAtivos();
+  if (!POR[st.cidade]) { $('#sheetInner').innerHTML = '<div class="hint load">Carregando as casas…</div>'; ajustarAltura(); return; }
+  const lista = atuais(), nf = filtrosAtivos();
   $('#sheetInner').innerHTML = `<div class="tools">
-      <div class="count">${lista.length} de ${c.n} opções</div>
+      <div class="count">${lista.length} de ${POR[st.cidade].length} opções</div>
       <button class="pill light" id="bFilt">${ICON.filt} Filtros${nf ? '<span class="dot"></span>' : ''}</button>
       <button class="pill lbtn" id="bLista">${ICON.list} Lista</button></div>
-    ${lista.length ? `<div class="rail" id="rail">${lista.map(miniCard).join('')}</div>` : `<div class="hint">Nenhuma opção com esses filtros. <button class="pill light" id="bLimpa" style="display:inline-flex;margin-top:8px">Limpar filtros</button></div>`}`;
+    ${lista.length ? `<div class="rail" id="rail">${cardInfoCidade(c)}${lista.slice(0, 60).map(miniCard).join('')}</div>` : `<div class="hint">Nenhuma opção com esses filtros. <button class="pill light" id="bLimpa" style="display:inline-flex;margin-top:8px">Limpar filtros</button></div>`}`;
   $('#bFilt').onclick = abrirFiltros;
   $('#bLista').onclick = () => mostrarLista(true);
   const bl = $('#bLimpa'); if (bl) bl.onclick = limparFiltros;
+  const bi = $('#bInfo'); if (bi) bi.onclick = () => mostrarLista(true);
   ligarCards($('#rail'));
   observarRail();
   ajustarAltura();
@@ -421,7 +597,6 @@ function ligarCards(root) {
     if (el.classList.contains('card')) el.onmouseenter = () => { if (innerWidth >= 900 && st.cidade) selecionar(el.dataset.id, false); };
   });
 }
-let obs;
 function observarRail() {
   const rail = $('#rail'); if (!rail || !rail.querySelector('.mini')) return;
   let t;
@@ -430,24 +605,24 @@ function observarRail() {
     t = setTimeout(() => {
       const r = rail.getBoundingClientRect();
       let melhor = null, dm = 1e9;
-      rail.querySelectorAll('.mini').forEach(el => { const b = el.getBoundingClientRect(); const d = Math.abs(b.left - r.left - 12); if (d < dm) { dm = d; melhor = el; } });
-      if (melhor && melhor.dataset.id !== selId) selecionar(melhor.dataset.id, false);
+      rail.querySelectorAll('.mini').forEach(el => { const d = Math.abs(el.getBoundingClientRect().left - r.left - 12); if (d < dm) { dm = d; melhor = el; } });
+      if (melhor && melhor.dataset.id !== selId && dm < 80) selecionar(melhor.dataset.id, false);
     }, 120);
   };
 }
 function selecionar(id, rolar) {
   selId = id;
-  marcarPino(id);
   document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
   const i = IM[id];
   if (rolar) {
-    const el = document.querySelector(`.mini[data-id="${CSS.escape(id)}"]`);
+    let el = document.querySelector(`.mini[data-id="${CSS.escape(id)}"]`);
+    if (!el && i) { $('#rail') && $('#rail').insertAdjacentHTML('beforeend', miniCard(i)); el = document.querySelector(`.mini[data-id="${CSS.escape(id)}"]`); ligarCards($('#rail')); }
     if (el) el.parentElement.scrollTo({ left: el.offsetLeft - 12, behavior: 'smooth' });
   }
   if (i && map) {
-    const p = map.project([i.lng, i.lat]), h = map.getContainer().clientHeight, w = map.getContainer().clientWidth;
-    const P = pad();
-    if (p.x < P.left || p.x > w - P.right || p.y < P.top || p.y > h - P.bottom) map.easeTo({ center: [i.lng, i.lat], duration: 400, offset: [0, (P.top - P.bottom) / 2] });
+    const p = map.project([i.lng, i.lat]), h = map.getContainer().clientHeight, w = map.getContainer().clientWidth, P = pad();
+    if (p.x < P.left || p.x > w - P.right || p.y < P.top || p.y > h - P.bottom) map.easeTo({ center: [i.lng, i.lat], duration: 400, offset: [(P.left - P.right) / 2, (P.top - P.bottom) / 2] });
+    else desenharPinos();
   }
 }
 function ajustarAltura() {
@@ -462,40 +637,51 @@ function mostrarLista(v) {
   if (v) desenharLista();
 }
 function cardGrande(i) {
-  const q = queda(i);
-  const fs = [...new Set(i.ofertas.map(o => o.s))];
+  const q = queda(i), fs = [...new Set(i.ofertas.map(o => o.s))];
   const preco = i.preco ? `<span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)} por pessoa · 7 noites</span>`
     : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio, costuma ser por dia</span>`;
   const fotos = i.fotos.slice(0, 5);
+  const rk = !st.cidade && !F.salvos && i.top ? i.top + 'º do dia' : i.tc ? i.tc + 'º da praia' : '';
   return `<article class="card" data-id="${i.id}" tabindex="0">
-    <div style="position:relative"><div class="gal">${fotos.map((f, k) => `<img src="${esc(img(f, 720))}" alt="" loading="lazy" decoding="async"${k ? '' : ' fetchpriority="low"'}>`).join('') || '<div style="width:100%"></div>'}</div>
-    <button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${fotos.length > 1 ? `<span class="gcount">${fotos.length} fotos</span>` : ''}</div>
-    <div class="bd"><div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC[s]}</span>`).join('')}${fs.length > 1 ? '<span class="pp">mesmo imóvel em ' + fs.length + ' sites</span>' : ''}</div>
+    <div style="position:relative"><div class="gal">${fotos.map(f => `<img src="${esc(img(f, 720))}" alt="" loading="lazy" decoding="async">`).join('') || '<div style="width:100%"></div>'}</div>
+    ${rk ? `<span class="rank">${rk}</span>` : ''}<button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${fotos.length > 1 ? `<span class="gcount">${fotos.length} fotos</span>` : ''}</div>
+    <div class="bd"><div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC[s]}</span>`).join('')}${fitTxt(i)}${fs.length > 1 ? '<span class="pp">mesmo imóvel em ' + fs.length + ' sites</span>' : ''}</div>
       <div class="ttl">${esc(i.nome)}</div>
-      <div class="meta">${esc([i.tipo, i.bairro || CID[i.c].nome].filter(Boolean).join(' · '))}</div>
-      <div class="meta">${esc([i.quartos ? i.quartos + ' quartos' : '', i.camas, notaTxt(i.ofertas[0])].filter(Boolean).join(' · '))}</div>
+      <div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(CID[i.c].nome) ? i.bairro : '', CID[i.c].nome].filter(Boolean).join(' · '))}</div>
+      <div class="why">${porques(i).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>
       ${i.nota ? `<div><span class="badge">✓ Conferido: ${esc(i.nota)}</span></div>` : ''}
       <div class="row">${preco}${q ? `<span class="badge g">↓ baixou ${mil(q)}</span>` : ''}</div></div></article>`;
 }
 let paginaLista = 30;
 function desenharLista() {
-  const lista = atuais();
-  const c = st.cidade ? CID[st.cidade] : null;
   const nf = filtrosAtivos();
-  const ordTxt = { preco: 'Menor preço', nota: 'Melhor nota', queda: 'Baixou de preço' };
-  $('#list').innerHTML = `<div class="lhead"><h2>${c ? esc(c.nome) : F.salvos ? 'Salvos' : 'Litoral todo'}</h2>
+  const rodape = `<p class="upd">${esc(textoAtualizado())} · Airbnb atualiza todo dia às 7h · Booking ${dataBR(D.fontes.b)} · OLX ${dataBR(D.fontes.o)}</p>`;
+  if (!st.cidade && !F.salvos) {
+    const praias = D.cidades.filter(c => c.n);
+    $('#list').innerHTML = `<div class="lhead"><h2>Top 5 de hoje</h2><p>Melhor custo-benefício para a família: camas certas (2 quartos de casal + 1 quarto para 2), nota alta e até 3 km do carnaval.</p></div>
+      <div class="cards">${D.top5.map(cardGrande).join('')}</div>
+      <div class="lsec">Praias e carnaval<small>Com base na programação de 2026; a de 2027 sai em janeiro.</small></div>
+      <div class="cards">${praias.map(c => `<div class="card" style="padding:4px 0">${cardPraia(c).replace('class="ccard"', 'class="ccard" style="width:100%;box-shadow:none"')}</div>`).join('')}</div>${rodape}
+      <div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
+    $('#list').querySelectorAll('.ccard').forEach(b => b.onclick = () => irCidade(b.dataset.c));
+    $('#lMapa').onclick = () => mostrarLista(false);
+    ligarCards($('#list'));
+    return;
+  }
+  const c = st.cidade ? CID[st.cidade] : null;
+  if (c && !POR[c.id]) { $('#list').innerHTML = '<div class="lhead"><h2>' + esc(c.nome) + '</h2></div><div class="load">Carregando…</div>'; return; }
+  const lista = atuais();
+  $('#list').innerHTML = `<div class="lhead"><h2>${c ? esc(c.nome) : 'Salvos'}</h2>
     <p>${lista.length} opções${c && c.min ? ` · desde ${brl(c.min)} · típico ${brl(c.med)}` : ''}</p>
     <div class="chips"><button class="chip" id="lFilt">${ICON.filt.replace('<svg', '<svg width="16" height="16"')} Filtros${nf ? ' (' + nf + ')' : ''}</button>
-      <button class="chip" data-o="preco" aria-pressed="${F.ordem === 'preco'}">Menor preço</button>
-      <button class="chip" data-o="nota" aria-pressed="${F.ordem === 'nota'}">Melhor nota</button>
-      <button class="chip" data-o="queda" aria-pressed="${F.ordem === 'queda'}">Baixou de preço</button>
-      <button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button></div></div>
-    <div class="cards">${lista.slice(0, paginaLista).map(cardGrande).join('') || `<div class="empty">Nenhuma opção com esses filtros.<br><button class="pill" id="lLimpa" style="display:inline-flex">Limpar filtros</button></div>`}</div>
+      ${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['nota', 'Melhor nota'], ['queda', 'Baixou']].map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}
+      ${c ? `<button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button>` : ''}</div></div>
+    ${c && c.carnaval ? `<div class="cinfo"><b>🎉 Carnaval ${AGITO[c.carnaval.agito]} · passeio ${bolas(c.carnaval.passeio)}</b><br>${esc(c.carnaval.resumo)}${c.carnaval.aviso ? '<br><b>Atenção:</b> ' + esc(c.carnaval.aviso) : ''} <a href="${esc(c.carnaval.fonte)}" target="_blank" rel="noopener">Fonte</a></div>` : ''}
+    <div class="cards">${lista.slice(0, paginaLista).map(cardGrande).join('') || `<div class="empty">Nenhuma opção com esses filtros.<br><button class="pill" id="lLimpa" style="display:inline-flex;margin-top:12px">Limpar filtros</button></div>`}</div>
     ${lista.length > paginaLista ? `<div style="text-align:center;padding:8px"><button class="pill light" id="lMais" style="display:inline-flex">Mostrar mais ${Math.min(30, lista.length - paginaLista)}</button></div>` : ''}
-    <p class="upd">${esc(textoAtualizado())} · Airbnb atualiza todo dia; Booking ${dataBR(D.fontes.b)}; OLX ${dataBR(D.fontes.o)}</p>
-    <div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
+    ${rodape}<div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
   $('#lFilt').onclick = abrirFiltros;
-  $('#lSal').onclick = () => { F.salvos = !F.salvos; atualizar(); };
+  const ls = $('#lSal'); if (ls) ls.onclick = () => { F.salvos = !F.salvos; atualizar(); };
   $('#list').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.ordem = b.dataset.o; atualizar(); });
   $('#lMapa').onclick = () => mostrarLista(false);
   const m = $('#lMais'); if (m) m.onclick = () => { paginaLista += 30; desenharLista(); };
@@ -509,7 +695,7 @@ function abrir(id, semHistorico) {
   const i = IM[id]; if (!i) return;
   selId = id;
   if (!semHistorico) history.pushState({ det: id }, '', '#' + i.c + '/' + id);
-  const c = CID[i.c];
+  const c = CID[i.c], cv = c.carnaval;
   const melhor = i.ofertas.find(o => o.total);
   const fotos = i.fotos.length ? i.fotos : [null];
   const ofs = i.ofertas.map(o => {
@@ -520,18 +706,28 @@ function abrir(id, semHistorico) {
     return `<a class="offer${best ? ' best' : ''}" href="${esc(o.url)}" target="_blank" rel="noopener"><span class="lg ${o.s}">${SRC_CURTO[o.s]}</span>
       <span class="tx"><b>${v}${best ? '<span class="tag">mais barato</span>' : ''}</b><span>${esc(SRC[o.s])}${i.ofertas.length > 1 && o.nome && o.nome !== i.nome ? ': “' + esc(o.nome) + '”' : ''} · ${esc(sub)}</span></span><span class="go">Abrir ›</span></a>`;
   }).join('');
-  const temOlx = i.ofertas.some(o => o.s === 'o');
+  const fit = FIT[i.fit];
+  const camasBox = i.qs ? `<div><h3>Camas ${fit ? `<span class="fit ${fit[0]}" style="vertical-align:2px">${fit[1]}</span>` : ''}</h3><div class="rooms">${i.qs.map(([q, cm]) => `<div class="room"><span>${esc(q)}</span><span>${esc(cm)}</span></div>`).join('')}</div>
+      <p class="pp" style="margin:6px 0 0">${i.fit === 'otimo' ? 'Serve do jeito que vocês querem: 2 quartos com cama de casal e mais um quarto com cama para 2 pessoas.' : i.fit === 'bom' ? 'Tem os 2 quartos de casal; as outras 2 pessoas ficam em camas extras.' : i.fit === 'apertado' ? 'Para 6, alguém dorme em beliche, sofá ou colchão.' : i.fit === 'nao' ? 'Não tem cama de verdade para as 6 pessoas.' : ''}</p></div>`
+    : `<div class="box warn">O site não mostra as camas de cada quarto. Pergunte ao anfitrião: o ideal são 2 quartos com cama de casal e 1 com 2 camas de solteiro.</div>`;
+  const arBox = i.ar ? `<div class="box ok">❄ O anúncio diz que tem ar em todos os quartos.${i.arTxt ? `<q>“${esc(i.arTxt)}”</q>` : ''}</div>`
+    : i.arTxt ? `<div class="box warn">❄ Ar-condicionado: confirme se é em todos os quartos.<q>“${esc(i.arTxt)}”</q></div>`
+    : i.ofertas.some(o => o.s === 'o') ? '' : `<div class="box warn">❄ Tem ar-condicionado, mas o anúncio não diz se é em todos os quartos. Pergunte antes de reservar.</div>`;
+  const p = pontoCarnaval(i);
+  const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}</div>` : '';
+  const porque = i.top || i.tc ? `<div class="topbox"><b>${i.top ? i.top + 'º no top 5 de hoje' : i.tc + 'º em ' + esc(c.nome)}</b><div class="why">${porques(i).map(([cl, t]) => `<span class="${cl}">${esc(t)}</span>`).join('')}</div></div>` : '';
   $('#det').innerHTML = `<div class="gwrap"><div class="gal" id="dgal">${fotos.map(f => f ? `<img src="${esc(img(f, 960))}" alt="" decoding="async">` : '<div style="width:100%"></div>').join('')}</div>
       ${fotos.length > 1 ? `<span class="gcount" id="dcount">1 / ${fotos.length}</span>` : ''}
       <button class="back" id="dBack" aria-label="Voltar">${ICON.back}</button>
       <div class="acts"><button class="share" id="dShare" aria-label="Compartilhar">${ICON.share}</button><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div></div>
     <div class="in">
       <div><h2>${esc(i.nome)}</h2><div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(c.nome) ? i.bairro : '', c.nome].filter(Boolean).join(' · '))}</div></div>
-      <div class="facts">${i.quartos ? `<div class="fact"><b>${i.quartos}</b>quartos</div>` : ''}${i.camas ? `<div class="fact"><b>${esc(i.camas.replace(/^acomoda /, ''))}</b>${/^acomoda/.test(i.camas) ? 'pessoas' : 'camas'}</div>`.replace(/<b>(\d+) camas?( de casal)?<\/b>camas/, '<b>$1</b>camas$2') : ''}<div class="fact"><b>${i.ofertas.length}</b>${i.ofertas.length > 1 ? 'sites' : 'site'}</div></div>
+      ${porque}
+      <div class="facts">${i.quartos ? `<div class="fact"><b>${i.quartos}</b>quartos</div>` : ''}${i.camas ? `<div class="fact"><b>${esc(String(i.camas).replace(/^acomoda /, ''))}</b>${/^acomoda/.test(i.camas) ? 'pessoas' : 'no total'}</div>` : ''}${i.km != null ? `<div class="fact"><b>${km(i.km)}</b>do carnaval</div>` : ''}<div class="fact"><b>${i.ofertas.length}</b>${i.ofertas.length > 1 ? 'sites' : 'site'}</div></div>
       ${i.nota ? `<div class="note"><b>Conferido por nós</b>${esc(i.nota)}</div>` : ''}
-      <div class="cmp"><h3>${i.ofertas.length > 1 ? 'Preço em cada site' : 'Onde reservar'}</h3>${ofs}</div>
-      ${temOlx ? '<div class="warn">OLX: combine pelo chat, peça fotos atuais e contrato. Nunca pague sinal por Pix a desconhecido sem ver o imóvel.</div>' : ''}
-      ${!i.nota && !i.ofertas.some(o => o.s === 'o') ? '<div class="warn">Ar-condicionado: o filtro garante ar no imóvel, mas não em todos os quartos. Confirme no anúncio antes de reservar.</div>' : ''}
+      <div><h3>${i.ofertas.length > 1 ? 'Preço em cada site' : 'Onde reservar'}</h3>${ofs}</div>
+      ${camasBox}${arBox}${festa}
+      ${i.ofertas.some(o => o.s === 'o') ? '<div class="warn">OLX: combine pelo chat, peça fotos atuais e contrato. Nunca pague sinal por Pix a desconhecido sem ver o imóvel.</div>' : ''}
       <div><h3>Onde fica</h3><div class="minimap" id="dmap"></div>${i.aprox ? '<p class="pp" style="margin:6px 0 0">Localização aproximada: a OLX só informa o bairro.</p>' : i.ofertas.every(o => o.s === 'a') ? '<p class="pp" style="margin:6px 0 0">O Airbnb mostra a região, não o endereço exato.</p>' : ''}</div>
     </div>`;
   $('#det').classList.remove('hide');
@@ -547,14 +743,19 @@ function abrir(id, semHistorico) {
   ligarCards($('#det'));
   const g = $('#dgal'), cnt = $('#dcount');
   if (cnt) g.onscroll = () => { cnt.textContent = (Math.round(g.scrollLeft / g.clientWidth) + 1) + ' / ' + fotos.length; };
-  const mm = new maplibregl.Map({ container: 'dmap', style: 'https://tiles.openfreemap.org/styles/positron', center: [i.lng, i.lat], zoom: i.aprox ? 13.5 : 14.5, interactive: false, attributionControl: false });
+  const mm = new maplibregl.Map({ container: 'dmap', style: 'https://tiles.openfreemap.org/styles/positron', center: [i.lng, i.lat], zoom: 14, interactive: false, attributionControl: false });
   const el = document.createElement('div'); el.className = 'pin sel'; el.textContent = i.preco ? mil(i.preco) : 'aqui';
   new maplibregl.Marker({ element: el }).setLngLat([i.lng, i.lat]).addTo(mm);
-  if (map && st.cidade === i.c) { marcarPino(id); }
+  if (p) {
+    const pe = document.createElement('div'); pe.className = 'party'; pe.innerHTML = '<i>🎉</i>' + esc(p.nome);
+    new maplibregl.Marker({ element: pe }).setLngLat([p.lng, p.lat]).addTo(mm);
+    const bb = new maplibregl.LngLatBounds([i.lng, i.lat], [i.lng, i.lat]); bb.extend([p.lng, p.lat]);
+    mm.on('load', () => mm.fitBounds(bb, { padding: 50, maxZoom: 15, duration: 0 }));
+  }
 }
 function fechar() {
   $('#det').classList.add('hide'); $('#cta').classList.add('hide'); $('#det').innerHTML = '';
-  if (st.cidade && !st.lista) { document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === selId)); }
+  if (st.cidade && !st.lista) document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === selId));
 }
 
 // ---------- salvos ----------
@@ -562,100 +763,113 @@ function alternarSalvo(id) {
   salvos.has(id) ? salvos.delete(id) : salvos.add(id);
   guardar();
   document.querySelectorAll(`[data-h="${CSS.escape(id)}"]`).forEach(b => b.setAttribute('aria-pressed', salvos.has(id)));
-  const m = markers.find(x => x._id === id);
-  if (m) { const i = IM[id]; const el = m.getElement(); const h = el.querySelector('.h'); if (salvos.has(id) && !h) el.insertAdjacentHTML('afterbegin', '<span class="h">♥</span>'); if (!salvos.has(id) && h) h.remove(); }
-  if (F.salvos) atualizar();
+  if (st.cidade || F.salvos) { desenharPinos(); if (F.salvos) atualizar(); }
 }
 
 // ---------- filtros ----------
 function abrirFiltros() {
-  const precos = D.imoveis.filter(i => i.preco && (!st.cidade || i.c === st.cidade)).map(i => i.preco).sort((a, b) => a - b);
-  const lo = Math.floor((precos[0] || 2000) / 500) * 500, hi = Math.ceil((precos[Math.floor(precos.length * .95)] || 20000) / 500) * 500;
-  let max = F.max || hi;
+  const precos = baseAtual().filter(i => i.preco).map(i => i.preco).sort((a, b) => a - b);
+  const lo = Math.floor((precos[0] || 2000) / 500) * 500, hi = Math.ceil((precos[Math.floor(precos.length * .95)] || 10000) / 500) * 500;
+  const tmp = JSON.parse(JSON.stringify(F));
   $('#filtros').innerHTML = `<div class="fsheet" role="dialog" aria-modal="true" aria-label="Filtros"><div class="grab"></div><h3>Filtros</h3>
     <div class="fgroup"><label class="t" for="fMax">Preço máximo pelas 7 noites</label><div class="rv" id="fMaxV"></div>
-      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(max, hi)}"><div class="pp" id="fMaxP"></div></div>
-    <div class="fgroup"><label class="t">Avaliação</label><div class="seg"><button data-n="0" aria-pressed="${!F.nota}">Qualquer</button><button data-n="1" aria-pressed="${F.nota}">Só nota alta</button></div></div>
-    <div class="fgroup"><label class="t">Sites</label><div class="seg">${['a', 'b', 'o'].map(s => `<button data-s="${s}" aria-pressed="${F.fontes[s]}">${SRC[s]}</button>`).join('')}</div></div>
-    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${[['preco', 'Menor preço'], ['nota', 'Melhor nota'], ['queda', 'Baixou de preço']].map(([k, t]) => `<button data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}</div></div>
+      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(F.max || hi, hi)}"><div class="pp" id="fMaxP"></div></div>
+    <div class="fgroup"><label class="t">Camas</label><div class="seg"><button data-k="camas" data-v="0">Qualquer</button><button data-k="camas" data-v="1">2 casais + camas para os outros 2</button></div></div>
+    <div class="fgroup"><label class="t">Distância do carnaval</label><div class="seg">${[[0, 'Qualquer'], [1, 'Até 1 km'], [2, 'Até 2 km'], [5, 'Até 5 km']].map(([v, t]) => `<button data-k="perto" data-v="${v}">${t}</button>`).join('')}</div></div>
+    <div class="fgroup"><label class="t">Avaliação</label><div class="seg"><button data-k="nota" data-v="0">Qualquer</button><button data-k="nota" data-v="1">Só nota alta</button></div></div>
+    <div class="fgroup"><label class="t">Sites</label><div class="seg">${['a', 'b', 'o'].map(s => `<button data-s="${s}">${SRC[s]}</button>`).join('')}</div></div>
+    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['nota', 'Melhor nota'], ['queda', 'Baixou de preço']].map(([k, t]) => `<button data-k="ordem" data-v="${k}">${t}</button>`).join('')}</div></div>
     <div class="fbtns"><button class="clear" id="fClear">Limpar</button><button class="ok" id="fOk">Ver opções</button></div></div>`;
   const r = $('#fMax');
-  const conta = () => {
-    const v = +r.value; const ate = v >= hi ? 0 : v;
-    $('#fMaxV').textContent = ate ? 'Até ' + brl(ate) : 'Qualquer valor';
-    $('#fMaxP').textContent = ate ? brl(ate / D.viagem.adultos) + ' por pessoa' : '';
-    const n = filtrar(D.imoveis.filter(i => !st.cidade || i.c === st.cidade)).filter(i => !ate || (i.preco && i.preco <= ate)).length;
+  const val = (k, v) => k === 'ordem' ? v : k === 'perto' ? +v : v === '1';
+  const pintar = () => {
+    $('#filtros').querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', tmp[b.dataset.k] === val(b.dataset.k, b.dataset.v)));
+    $('#filtros').querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', tmp.fontes[b.dataset.s]));
+    const v = +r.value; tmp.max = v >= hi ? 0 : v;
+    $('#fMaxV').textContent = tmp.max ? 'Até ' + brl(tmp.max) : 'Qualquer valor';
+    $('#fMaxP').textContent = tmp.max ? brl(tmp.max / D.viagem.adultos) + ' por pessoa' : '';
+    const salvo = JSON.stringify(F); Object.assign(F, tmp); const n = atuais().length; Object.assign(F, JSON.parse(salvo));
     $('#fOk').textContent = `Ver ${n} opções`;
   };
-  r.oninput = () => { conta(); };
-  $('#filtros').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { F.nota = b.dataset.n === '1'; $('#filtros').querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); conta(); });
-  $('#filtros').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { F.fontes[b.dataset.s] = !F.fontes[b.dataset.s]; if (!Object.values(F.fontes).some(Boolean)) F.fontes[b.dataset.s] = true; b.setAttribute('aria-pressed', F.fontes[b.dataset.s]); conta(); });
-  $('#filtros').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.ordem = b.dataset.o; $('#filtros').querySelectorAll('[data-o]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  $('#fClear').onclick = () => { limparFiltros(); fecharFiltros(); };
-  $('#fOk').onclick = () => { F.max = +r.value >= hi ? 0 : +r.value; fecharFiltros(); atualizar(); };
-  $('#filtros').onclick = e => { if (e.target.id === 'filtros') { F.max = +r.value >= hi ? 0 : +r.value; fecharFiltros(); atualizar(); } };
-  conta();
+  r.oninput = pintar;
+  $('#filtros').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { tmp[b.dataset.k] = val(b.dataset.k, b.dataset.v); pintar(); });
+  $('#filtros').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tmp.fontes[b.dataset.s] = !tmp.fontes[b.dataset.s]; if (!Object.values(tmp.fontes).some(Boolean)) tmp.fontes[b.dataset.s] = true; pintar(); });
+  const aplicar = () => { Object.assign(F, tmp); fecharFiltros(); atualizar(); };
+  $('#fClear').onclick = () => { fecharFiltros(); limparFiltros(); };
+  $('#fOk').onclick = aplicar;
+  $('#filtros').onclick = e => { if (e.target.id === 'filtros') aplicar(); };
+  pintar();
   $('#filtros').classList.remove('hide');
 }
 const fecharFiltros = () => $('#filtros').classList.add('hide');
-function limparFiltros() { F.max = 0; F.nota = false; F.salvos = false; F.ordem = 'preco'; F.fontes = { a: true, b: true, o: true }; atualizar(); }
+function limparFiltros() { Object.assign(F, { max: 0, nota: false, camas: false, perto: 0, salvos: false, ordem: 'reco', fontes: { a: true, b: true, o: true } }); atualizar(); }
 
 // ---------- navegacao ----------
 function atualizar() {
   paginaLista = 30;
   chips();
   if (st.cidade || F.salvos) {
-    const lista = atuais();
-    pinosImoveis(lista);
-    if (st.cidade) rodapeCidade(); else rodapeLitoral();
-  } else { pinosCidades(); rodapeLitoral(); }
+    if (st.cidade) { rodapeCidade(); pinoCarnaval(st.cidade); } else { limparFixos(); $('#sheetInner').innerHTML = ''; ajustarAltura(); }
+    desenharPinos();
+  } else { pinosInicio(); rodapeInicio(); }
   if (st.lista || innerWidth >= 900) desenharLista();
 }
-function irCidade(id, semHistorico) {
-  st.cidade = id; selId = null;
-  const c = CID[id];
+async function irCidade(id, semHistorico) {
+  st.cidade = id; selId = null; F.salvos = false;
   if (!semHistorico) history.replaceState(null, '', '#' + id);
+  const c = CID[id];
+  limparPinos(); limparFixos(); chips(); rodapeCidade();
+  if (st.lista || innerWidth >= 900) desenharLista();
+  map.flyTo({ center: [c.lng, c.lat], zoom: c.zoom, padding: pad(), duration: 700, essential: true });
+  await carregar(id);
+  if (st.cidade !== id) return;
   atualizar();
-  const pts = D.imoveis.filter(i => i.c === id && i.aprox !== 2);
-  const q = (arr, f) => { const s = arr.map(f).sort((a, b) => a - b); return [s[Math.floor(s.length * .06)], s[Math.ceil(s.length * .94) - 1]]; };
-  if (pts.length > 4) { const [la0, la1] = q(pts, i => i.lat), [ln0, ln1] = q(pts, i => i.lng); requestAnimationFrame(() => map.fitBounds([[ln0, la0], [ln1, la1]], { padding: pad(), maxZoom: 15, duration: 900 })); }
-  else map.flyTo({ center: [c.lng, c.lat], zoom: c.zoom, padding: pad(), duration: 900, essential: true });
-  const l = atuais(); if (l[0]) { selId = l[0].id; marcarPino(selId); document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === selId)); }
+  const pts = POR[id].filter(i => i.aprox !== 2);
+  const q = (arr, f) => { const s = arr.map(f).sort((a, b) => a - b); return [s[Math.floor(s.length * .05)], s[Math.ceil(s.length * .95) - 1]]; };
+  if (pts.length > 4) { const [la0, la1] = q(pts, i => i.lat), [ln0, ln1] = q(pts, i => i.lng); requestAnimationFrame(() => map.fitBounds([[ln0, la0], [ln1, la1]], { padding: pad(), maxZoom: 15, duration: 700 })); }
+  const l = atuais(); if (l[0]) { selId = l[0].id; document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === selId)); }
   if (innerWidth >= 900) $('#list').scrollTop = 0;
 }
-function irLitoral() {
+function irInicio() {
   st.cidade = null; selId = null; F.salvos = false;
   history.replaceState(null, '', '#');
   atualizar();
-  requestAnimationFrame(() => map.fitBounds([[-47.05, -24.40], [-44.85, -23.35]], { padding: pad(), duration: 900 }));
+  requestAnimationFrame(() => map.fitBounds([[-47.05, -24.40], [-44.85, -23.35]], { padding: pad(), duration: 800 }));
 }
-function lerHash() {
+async function lerHash() {
   const [c, id] = decodeURIComponent(location.hash.slice(1)).split('/');
-  if (id && IM[id]) { if (st.cidade !== IM[id].c) irCidade(IM[id].c, true); abrir(id, true); return; }
-  if (!$('#det').classList.contains('hide')) fechar();
-  if (c && CID[c] && st.cidade !== c) irCidade(c, true);
+  if (c && CID[c]) {
+    if (st.cidade !== c) await irCidade(c, true); else await carregar(c);
+    if (id && IM[id]) abrir(id, true); else if (!$('#det').classList.contains('hide')) fechar();
+  }
 }
-addEventListener('popstate', () => { if (!location.hash.includes('/')) fechar(); else lerHash(); });
+addEventListener('popstate', () => {
+  if (location.hash.includes('/')) return lerHash();
+  fechar();
+  const c = decodeURIComponent(location.hash.slice(1));
+  if (c && CID[c] && st.cidade !== c) irCidade(c, true); else if (!c && st.cidade) irInicio();
+});
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#filtros').classList.contains('hide')) fecharFiltros(); else if (!$('#det').classList.contains('hide')) history.state && history.state.det ? history.back() : fechar(); } });
-$('#bSalvos').onclick = () => { F.salvos = true; if (!st.cidade) { pinosImoveis(atuais()); } mostrarLista(true); atualizar(); fitSalvos(); };
-function fitSalvos() {
-  const l = atuais(); if (!l.length) return;
-  const b = new maplibregl.LngLatBounds(); l.forEach(i => b.extend([i.lng, i.lat]));
-  map.fitBounds(b, { padding: pad(), maxZoom: 14, duration: 800 });
-}
+$('#bSalvos').onclick = async () => {
+  st.cidade = null; F.salvos = true; selId = null;
+  $('#sheetInner').innerHTML = '<div class="hint load">Carregando os salvos…</div>';
+  await carregarTudo();
+  mostrarLista(true); atualizar();
+  const l = atuais(); if (l.length) { const b = new maplibregl.LngLatBounds(); l.forEach(i => b.extend([i.lng, i.lat])); map.fitBounds(b, { padding: pad(), maxZoom: 14, duration: 800 }); }
+};
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { ajustarAltura(); if (innerWidth >= 900) mostrarLista(true); }, 150); });
 
 // ---------- inicio ----------
-fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+fetch('dados/resumo.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   D = d;
   D.cidades.forEach(c => CID[c.id] = c);
-  D.imoveis.forEach(i => IM[i.id] = i);
+  D.top5 = D.top5.map(conv); D.top5.forEach(i => IM[i.id] = i);
   $('#sub').textContent = `5 a 12 fev · 6 pessoas · ${textoAtualizado() || '3 quartos'}`;
   contarSalvos();
   iniciarMapa();
   map.on('load', () => {
     const [c, id] = decodeURIComponent(location.hash.slice(1)).split('/');
-    if (c && CID[c]) { irCidade(c, true); if (id && IM[id]) abrir(id, true); }
+    if (c && CID[c]) lerHash();
     else { atualizar(); requestAnimationFrame(() => map.fitBounds([[-47.05, -24.40], [-44.85, -23.35]], { padding: pad(), duration: 0 })); }
     if (innerWidth >= 900) mostrarLista(true);
   });

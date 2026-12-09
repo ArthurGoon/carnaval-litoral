@@ -1,13 +1,13 @@
 // Robo diario: coleta o Airbnb com o Chrome instalado (modo invisivel, sem disfarce).
 // Se o site bloquear ou nao responder, a cidade fica sem dados novos e o site usa a ultima coleta boa.
-// Uso: node robo/coletar.mjs [--cidades guaruja,maresias] [--paginas 4]
+// Busca no mapa de cada cidade, dividindo em faixas de preco ate caber tudo (o Airbnb mostra no maximo 15 paginas por busca).
+// Uso: node robo/coletar.mjs [--cidades guaruja,maresias]
 import { chromium } from 'playwright-core';
 import fs from 'fs';
 import path from 'path';
-import { CIDADES, VIAGEM, DIR_DADOS, hoje } from './config.mjs';
+import { CIDADES, VIAGEM, DIR_DADOS, TETO, hoje } from './config.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, arr) => (x.startsWith('--') ? a.concat([[x.slice(2), arr[i + 1]]]) : a), []));
-const PAGINAS = +(args.paginas || 4);
 const alvo = args.cidades ? CIDADES.filter(c => args.cidades.split(',').includes(c.id)) : CIDADES;
 const dentroDoLitoral = (lat, lng) => lat < -23.2 && lat > -24.6 && lng > -47.3 && lng < -44.6;
 
@@ -36,49 +36,61 @@ function linhaAirbnb(r, cidade) {
   };
 }
 
-async function coletarCidade(page, cidade) {
+// Uma busca no mapa da cidade, numa faixa de preco (total das 7 noites), numa pagina.
+async function buscar(page, cidade, lo, hi, pg) {
+  const [sla, slo, nla, nlo] = cidade.caixa;
+  const cursor = Buffer.from(JSON.stringify({ section_offset: 0, items_offset: pg * 18, version: 1 })).toString('base64');
+  const url = `https://www.airbnb.com.br/s/${encodeURIComponent(cidade.airbnb)}/homes?adults=${VIAGEM.adultos}&checkin=${VIAGEM.checkin}&checkout=${VIAGEM.checkout}` +
+    `&min_bedrooms=${VIAGEM.quartos}&amenities%5B%5D=5&room_types%5B%5D=Entire%20home%2Fapt` +
+    `&search_by_map=true&search_type=user_map_move&ne_lat=${nla}&ne_lng=${nlo}&sw_lat=${sla}&sw_lng=${slo}&zoom_level=13` +
+    `&price_filter_input_type=2&price_filter_num_nights=${VIAGEM.noites}&price_min=${lo}&price_max=${hi}` +
+    (pg ? `&pagination_search=true&cursor=${encodeURIComponent(cursor)}` : '');
   const capturas = [];
-  const ouvir = async resp => {
-    if (!resp.url().includes('/api/v3/StaysSearch')) return;
-    try { capturas.push(await resp.json()); } catch {}
-  };
+  const ouvir = async resp => { if (resp.url().includes('/api/v3/StaysSearch')) { try { capturas.push(await resp.json()); } catch {} } };
   page.on('response', ouvir);
-  const linhas = {};
-  let falhas = 0;
+  const dentro = l => l.lat > sla - 0.03 && l.lat < nla + 0.03 && l.lng > slo - 0.03 && l.lng < nlo + 0.03;
+  const linhas = {}; let paginas = 0;
   try {
-    for (let pg = 0; pg < PAGINAS; pg++) {
-      capturas.length = 0;
-      const cursor = Buffer.from(JSON.stringify({ section_offset: 0, items_offset: pg * 18, version: 1 })).toString('base64');
-      const url = `https://www.airbnb.com.br/s/${encodeURIComponent(cidade.airbnb)}/homes?adults=${VIAGEM.adultos}&checkin=${VIAGEM.checkin}&checkout=${VIAGEM.checkout}` +
-        `&min_bedrooms=${VIAGEM.quartos}&amenities%5B%5D=5&room_types%5B%5D=Entire%20home%2Fapt` + (pg ? `&pagination_search=true&cursor=${encodeURIComponent(cursor)}` : '');
-      await page.goto(url, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForTimeout(6000);
-      const ssr = await page.evaluate(() => {
-        try {
-          const j = JSON.parse(document.getElementById('data-deferred-state-0').textContent);
-          return j.niobeClientData.map(x => x[1]);
-        } catch { return []; }
-      });
-      const fontes = [...capturas, ...ssr];
-      let n = 0;
-      for (const f of fontes) {
+    try { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); }
+    catch { await page.waitForTimeout(5000); await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}); }
+    for (let t = 0; t < 40; t++) {
+      await page.waitForTimeout(300);
+      const ssr = await page.evaluate(() => { try { return JSON.parse(document.getElementById('data-deferred-state-0').textContent).niobeClientData.map(x => x[1]); } catch { return []; } });
+      for (const f of [...capturas, ...ssr]) {
         const res = (((f || {}).data || {}).presentation || {}).staysSearch;
         const lista = ((res || {}).results || {}).searchResults || [];
+        let bons = 0;
         for (const r of lista) {
           const l = linhaAirbnb(r, cidade.id);
-          if (!l.id || !l.total || !dentroDoLitoral(l.lat, l.lng)) continue;
+          if (!l.id || !l.total || !dentroDoLitoral(l.lat, l.lng) || !dentro(l)) continue;
           if (l.noites && l.noites !== VIAGEM.noites) continue; // preco de outras datas
-          if (!linhas[l.id]) n++;
-          linhas[l.id] = l;
+          linhas[l.id] = l; bons++;
         }
+        if (bons) paginas = Math.max(paginas, (((res.results || {}).paginationInfo || {}).pageCursors || []).length);
       }
-      if (!n) falhas++;
-      if (!n && pg === 0) break;
+      if (Object.keys(linhas).length && t > 3) break;
     }
-  } finally {
-    page.off('response', ouvir);
+  } finally { page.off('response', ouvir); }
+  return { linhas: Object.values(linhas), paginas };
+}
+
+async function coletarCidade(page, cidade) {
+  const todas = {}; let buscas = 0;
+  async function faixa(lo, hi, nivel) {
+    const r = await buscar(page, cidade, lo, hi, 0); buscas++;
+    if (r.paginas >= 15 && hi - lo > 300 && nivel < 6) {
+      const meio = Math.round((lo + hi) / 2 / 50) * 50;
+      await faixa(lo, meio, nivel + 1); await faixa(meio, hi, nivel + 1); return;
+    }
+    for (const l of r.linhas) todas[l.id] = l;
+    for (let pg = 1; pg < Math.min(r.paginas, 15); pg++) {
+      const r2 = await buscar(page, cidade, lo, hi, pg); buscas++;
+      let novos = 0; for (const l of r2.linhas) { if (!todas[l.id]) novos++; todas[l.id] = l; }
+      if (!r2.linhas.length) break;
+    }
   }
-  return { linhas: Object.values(linhas), ok: Object.keys(linhas).length > 0, falhas };
+  await faixa(0, TETO, 0);
+  return { linhas: Object.values(todas), ok: Object.keys(todas).length > 0, buscas };
 }
 
 const ctx = await chromium.launchPersistentContext(path.join(process.env.HOME, '.cache/carnaval-litoral/chrome'), {
@@ -93,7 +105,7 @@ for (const c of alvo) {
     const r = await coletarCidade(page, c);
     tudo.push(...r.linhas);
     status[c.id] = r.ok ? r.linhas.length : 0;
-    console.log(c.id, r.linhas.length);
+    console.log(c.id, r.linhas.length, 'imoveis em', r.buscas, 'paginas');
   } catch (e) {
     status[c.id] = 0;
     console.log(c.id, 'erro', e.message.split('\n')[0]);

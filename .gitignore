@@ -1,5 +1,5 @@
 node_modules/
-dados/
+/dados/
 scrapers/
 site-v1/
 *.log
