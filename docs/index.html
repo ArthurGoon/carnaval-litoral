@@ -57,6 +57,7 @@ img{display:block}
 .pin.sel .h,.pin.dest .h{color:#fff}
 .clu{display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:0}
 .clu b{display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.clu.ach b{background:var(--good)}
 .clu span{margin-top:2px;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap}
 .party{display:flex;align-items:center;gap:5px;background:var(--party);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px 4px 6px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
 .party i{font-style:normal;font-size:14px}
@@ -234,11 +235,58 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .upd{font-size:11px;color:var(--ink3);text-align:center;padding:16px 16px 0}
 .load{padding:16px;text-align:center;color:var(--ink2);font-weight:600}
 
+/* ---------- nota da familia, achados, ajuda ---------- */
+.nf{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 7px;border-radius:9px;font-weight:800;font-size:15px;color:#fff;background:#8a909c;box-shadow:0 1px 4px rgba(0,0,0,.22);letter-spacing:-.02em}
+.nf.hi{background:var(--good)} .nf.md{background:#c27c0e}
+.nf.big{min-width:52px;height:46px;font-size:22px;border-radius:13px}
+.nf.foto{position:absolute;left:8px;bottom:8px}
+.tcard .nf.foto{left:auto;right:10px;bottom:10px}
+.rank.ach,.medal.ach{background:var(--good)}
+.pin.hi{background:var(--good);color:#fff}
+.pin.lo{opacity:.75}
+.pin .gem{font-size:11px}
+.tpin.ach{background:var(--good);width:26px;height:26px;font-size:12px}
+.ibtn.q{font-weight:800;font-size:17px}
+.qchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.qchips::-webkit-scrollbar{display:none}
+.qchips .chip{height:34px;font-size:13px;padding:0 12px}
+.qchips .chip.f{gap:5px}
+.qchips .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.icard .n{display:block;color:var(--ink);font-size:15px;font-weight:800;margin-bottom:2px}
+.icard.help{background:#eef7f2;border-color:#cfe9db}
+.icard.help b{color:var(--good)}
+.cl{font-size:12px;color:var(--ink2);margin-top:4px}
+.scorebox{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.scorebox .head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.scorebox .head>div>b{display:block;font-size:16px}
+.scorebox .head>div>span{font-size:12px;color:var(--ink2)}
+.part{display:grid;grid-template-columns:96px minmax(0,1fr) 42px;gap:4px 10px;align-items:center;font-size:13px;font-weight:600}
+.part b{text-align:right;font-size:13px}
+.pbar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--good);border-radius:4px}
+.part p{grid-column:1/-1;margin:0 0 9px;color:var(--ink2);font-size:12px;font-weight:500}
+.lnk{color:var(--brand-ink);font-weight:700;text-decoration:underline;font-size:inherit}
+.fhead{display:flex;align-items:center;gap:10px;position:sticky;top:-8px;background:var(--card);padding:6px 0 4px;z-index:2}
+.fhead h3{flex:1}
+.xbtn{width:36px;height:36px;border-radius:50%;background:var(--bg);font-size:16px;font-weight:700;display:grid;place-items:center}
+.fbtns{position:sticky;bottom:calc(-18px - var(--bot));background:var(--card);padding:10px 0 4px}
+.aj{margin:6px 0 10px;padding-left:18px;font-size:14px;color:var(--ink2)} .aj li{margin:4px 0} .aj b{color:var(--ink)}
+.ajuda p{font-size:14px;color:var(--ink2);margin:8px 0}
+.ajuda h4{margin:14px 0 2px;font-size:15px}
+.lrow{display:flex;align-items:center;gap:10px}
+.lvolta{height:34px;padding:0 12px 0 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:13px;display:flex;align-items:center;gap:2px;flex:none}
+.lvolta svg{width:16px;height:16px}
+.olbl{font-size:12px;font-weight:700;color:var(--ink2);align-self:center;flex:none}
+.lhead .chips.ord .chip{height:30px;font-size:12px;padding:0 11px}
+.attn{background:var(--warn-bg);color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:13px}
+.attn b{display:block;margin-bottom:2px}
+.attn ul{margin:0;padding-left:18px}
+
 /* ---------- computador ---------- */
 @media (min-width:900px){
   .top{left:0;right:auto;width:440px}
   .list{left:0;right:auto;width:440px;box-shadow:var(--sh);z-index:18}
-  .list .fab,.tools .lbtn{display:none}
+  .list .fab,.tools .lbtn,.lvolta{display:none}
   .sheet{left:440px}
   .sheet .rail,.sheet .tools,.sheet .shead,.sheet .hint{display:none}
   .det{left:auto;right:0;width:520px;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
@@ -253,7 +301,9 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 
 <header class="top">
   <div class="bar">
-    <div class="t"><h1>Carnaval no litoral</h1><div class="sub" id="sub">5 a 12 de fevereiro · 6 pessoas · 3 quartos</div></div>
+    <button class="ibtn hide" id="bVolta" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="t"><h1 id="tit">Carnaval no litoral</h1><div class="sub" id="sub">5 a 12 de fevereiro · 6 pessoas · 3 quartos</div></div>
+    <button class="ibtn q" id="bAjuda" aria-label="Como funciona">?</button>
     <button class="ibtn" id="bSalvos" aria-label="Ver salvos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg><span class="n hide" id="nSalvos">0</span></button>
   </div>
   <nav class="chips" id="chips" aria-label="Praias"></nav>
@@ -264,6 +314,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 <section class="det hide" id="det" role="dialog" aria-modal="true"></section>
 <div id="cta" class="cta hide"></div>
 <div id="filtros" class="scrim hide"></div>
+<div id="ajuda" class="scrim hide"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script>
@@ -306,7 +357,7 @@ function urlOferta(o) {
 function conv(r) {
   return { id: r.id, c: r.c, lat: r.lat, lng: r.lng, aprox: r.ap || 0, nome: r.n, tipo: r.t, bairro: r.b, quartos: r.q, camas: r.cm,
     fotos: (r.f || []).map(foto), preco: r.p || null, km: r.km, fit: r.fit || null, qs: r.qs || null, ar: r.ar === 2, arNao: r.ar === -1, apto: !!r.sg, praiaM: r.pm ?? null, bares: r.nb ?? null, rest: r.nc || 0, pracas: r.np || 0, arTxt: r.at || '', beira: !!r.bm, arOlx: !!r.ao,
-    nota: r.nt || '', sc: r.sc || null, top: r.top || 0, tc: r.tc || 0,
+    nota: r.nt || '', nf: r.nf || null, np5: r.np5 || null, ac: !!r.ac, nv: r.nv || '', top: r.top || 0, tc: r.tc || 0,
     ofertas: r.o.map(o => ({ s: o.s, id: o.id, nome: o.n || '', total: o.p || null, diaria: o.d || null, nota: o.r ?? null, aval: o.a || 0, extra: o.x || '', antes: o.an || null, url: urlOferta(o) })) };
 }
 function carregar(c) {
@@ -316,7 +367,19 @@ function carregar(c) {
 const carregarTudo = () => Promise.all(D.cidades.filter(c => c.n).map(c => carregar(c.id)));
 
 // ---------- estado ----------
-const F = { ordem: 'reco', max: 0, nota: false, camas: false, perto: 0, apto: false, arOk: false, fontes: { a: true, b: true, o: true }, salvos: false };
+// filtros rapidos: o que a familia quer
+const RAPIDOS = [
+  ['ach', '💎 Achados', i => i.ac],
+  ['b35', 'Até R$ 3.500', i => i.preco && i.preco <= 3500],
+  ['noite', '🍻 Centrinho a pé', i => (i.bares || 0) * 2.5 + i.rest * 0.5 >= 6 || (i.km != null && i.km <= 0.6)],
+  ['praia', '🏖 Até 500 m da praia', i => i.praiaM != null && i.praiaM <= 500],
+  ['apto', '🏢 Apartamento', i => i.apto],
+  ['ar', '❄ Ar em todos os quartos', i => i.ar],
+  ['camas', '🛏 Camas certas', i => i.fit === 'otimo' || i.fit === 'bom'],
+  ['nota', '⭐ Nota alta', i => notaBoa(i)],
+];
+const ORDENS = [['nf', 'Nota da família'], ['preco', 'Menor preço'], ['praia', 'Perto da praia'], ['perto', 'Perto do carnaval'], ['nota', 'Avaliação'], ['queda', 'Baixou de preço']];
+const F = { ordem: 'nf', max: 0, perto: 0, q: {}, fontes: { a: true, b: true, o: true }, salvos: false };
 const st = { cidade: null, lista: false, aba: 'top' };
 let salvos = new Set();
 try { salvos = new Set(JSON.parse(localStorage.getItem('litoral-salvos-v2') || '[]')); } catch {}
@@ -333,25 +396,34 @@ function filtrar(base) {
   let r = base.filter(i => i.ofertas.some(o => F.fontes[o.s]));
   if (F.salvos) r = r.filter(i => salvos.has(i.id));
   if (F.max) r = r.filter(i => i.preco && i.preco <= F.max);
-  if (F.nota) r = r.filter(notaBoa);
-  if (F.camas) r = r.filter(i => i.fit === 'otimo' || i.fit === 'bom');
   if (F.perto) r = r.filter(i => i.km != null && i.km <= F.perto);
-  if (F.apto) r = r.filter(i => i.apto);
-  if (F.arOk) r = r.filter(i => i.ar);
+  for (const [k, , f] of RAPIDOS) if (F.q[k]) r = r.filter(f);
   const X = 9e9;
   const ord = {
-    reco: (x, y) => (x.tc || 99) - (y.tc || 99) || (x.sc || X) - (y.sc || X) || (x.preco || X) - (y.preco || X),
+    nf: (x, y) => (y.nf || 0) - (x.nf || 0) || (x.preco || X) - (y.preco || X),
     preco: (x, y) => (x.preco || X) - (y.preco || X),
     nota: (x, y) => { const a = melhorNota(x), b = melhorNota(y); return (b ? (b.s === 'b' ? b.nota / 2 : b.nota) : 0) - (a ? (a.s === 'b' ? a.nota / 2 : a.nota) : 0); },
     perto: (x, y) => (x.km ?? X) - (y.km ?? X),
     praia: (x, y) => (x.praiaM ?? X) - (y.praiaM ?? X),
     queda: (x, y) => queda(y) - queda(x),
-  }[F.ordem];
+  }[F.ordem] || ((x, y) => (y.nf || 0) - (x.nf || 0));
   return r.sort(ord);
 }
 const baseAtual = () => F.salvos ? Object.values(POR).flat() : st.cidade ? (POR[st.cidade] || []) : [];
 const atuais = () => filtrar(baseAtual());
-const filtrosAtivos = () => (F.max ? 1 : 0) + (F.nota ? 1 : 0) + (F.camas ? 1 : 0) + (F.perto ? 1 : 0) + (F.apto ? 1 : 0) + (F.arOk ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'reco' ? 1 : 0);
+const filtrosAtivos = () => Object.values(F.q).filter(Boolean).length + (F.max ? 1 : 0) + (F.perto ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'nf' ? 1 : 0);
+const nivel = n => n >= 75 ? 'hi' : n >= 60 ? 'md' : 'lo';
+const notaBadge = (i, cls = '') => i.nf ? `<span class="nf ${nivel(i.nf)} ${cls}" title="Nota da família: ${i.nf} de 100">${i.nf}</span>` : '';
+const chipsRapidos = (n) => RAPIDOS.slice(0, n).map(([k, t]) => `<button class="chip" data-q="${k}" aria-pressed="${!!F.q[k]}">${t}</button>`).join('');
+function ligarRapidos(root) { root.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { F.q[b.dataset.q] = !F.q[b.dataset.q]; atualizar(); enquadrar(); }); }
+// depois de filtrar, aproxima o mapa no que sobrou
+function enquadrar() {
+  if (!st.cidade || !map) return;
+  const l = atuais().filter(i => i.aprox !== 2);
+  if (!l.length || l.length > 150) return;
+  const b = new maplibregl.LngLatBounds(); l.forEach(i => b.extend([i.lng, i.lat]));
+  map.fitBounds(b, { padding: pad(), maxZoom: 15.5, duration: 600 });
+}
 
 // ---------- mapa ----------
 function iniciarMapa() {
@@ -393,10 +465,16 @@ function pinosInicio() {
     el.onclick = e => { e.stopPropagation(); irCidade(c.id); };
     const m = marcador(el, c.lng, c.lat); m._c = c.id; markers.push(m);
   }
+  D.achados.slice(0, 12).forEach(i => {
+    const el = document.createElement('button');
+    el.className = 'tpin ach'; el.textContent = '💎'; el.setAttribute('aria-label', `Achado: ${i.nome}`);
+    el.onclick = e => { e.stopPropagation(); st.aba = 'top'; rodapeInicio(); marcarTop(i.id, true); };
+    const m = marcador(el, i.lng, i.lat, 7); m._t = i.id; markers.push(m);
+  });
   D.top5.forEach((i, k) => {
     const el = document.createElement('button');
     el.className = 'tpin'; el.textContent = k + 1; el.setAttribute('aria-label', `Top ${k + 1}: ${i.nome}`);
-    el.onclick = e => { e.stopPropagation(); marcarTop(i.id, true); };
+    el.onclick = e => { e.stopPropagation(); st.aba = 'top'; rodapeInicio(); marcarTop(i.id, true); };
     const m = marcador(el, i.lng, i.lat, 8); m._t = i.id; markers.push(m);
   });
 }
@@ -465,9 +543,10 @@ function desenharPinos() {
     const n = g.length, min = Math.min(...g.map(p => p.i.preco || 9e9));
     const lng = g.reduce((s, p) => s + p.i.lng, 0) / n, lat = g.reduce((s, p) => s + p.i.lat, 0) / n;
     const el = document.createElement('button');
-    el.className = 'clu';
+    const nAc = g.filter(p => p.i.ac).length;
+    el.className = 'clu' + (nAc ? ' ach' : '');
     const d = Math.round(Math.min(48, 28 + Math.sqrt(n) * 3));
-    el.innerHTML = `<b style="width:${d}px;height:${d}px">${n}</b>${min < 9e9 ? `<span>desde ${mil(min)}</span>` : ''}`;
+    el.innerHTML = `<b style="width:${d}px;height:${d}px">${n}</b>${min < 9e9 ? `<span>${nAc ? '💎 ' + nAc + ' · ' : ''}desde ${mil(min)}</span>` : ''}`;
     el.setAttribute('aria-label', `${n} imóveis aqui, a partir de ${min < 9e9 ? brl(min) : 'consulta'}. Toque para aproximar`);
     el.onclick = e => {
       e.stopPropagation();
@@ -481,12 +560,12 @@ function desenharPinos() {
 function pinoImovel(i) {
   const el = document.createElement('button');
   const olx = !i.preco;
-  el.className = 'pin' + (olx ? ' olx' : '') + (i.tc && i.tc <= 3 || i.top ? ' dest' : '') + (i.id === selId ? ' sel' : '');
+  el.className = 'pin' + (olx ? ' olx' : i.ac || (i.nf && i.nf >= 75) ? ' hi' : i.nf && i.nf < 50 ? ' lo' : '') + (i.id === selId ? ' sel' : '');
   const d = rotulo(i);
-  el.innerHTML = (i.tc && i.tc <= 3 ? `<span class="rk">${i.tc}º</span>` : '') + (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d);
-  el.setAttribute('aria-label', `${i.nome}, ${d}`);
+  el.innerHTML = (i.tc && i.tc <= 3 ? `<span class="rk">${i.tc}º</span>` : i.ac ? '<span class="gem">💎</span>' : '') + (salvos.has(i.id) ? '<span class="h">♥</span>' : '') + esc(d);
+  el.setAttribute('aria-label', `${i.nome}, ${d}${i.nf ? ', nota ' + i.nf : ''}`);
   el.onclick = e => { e.stopPropagation(); if (selId === i.id && innerWidth < 900) abrir(i.id); else selecionar(i.id, true); };
-  const m = marcador(el, i.lng, i.lat, i.id === selId ? 10 : i.tc ? 6 : 3); m._id = i.id;
+  const m = marcador(el, i.lng, i.lat, i.id === selId ? 10 : i.tc ? 6 : i.ac ? 5 : 3); m._id = i.id;
   markers.push(m);
 }
 function pinoCarnaval(c) {
@@ -501,7 +580,7 @@ function pinoCarnaval(c) {
 
 // ---------- tela inicial ----------
 function chips() {
-  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade && !F.salvos}" data-c="">★ Top 5</button>` +
+  $('#chips').innerHTML = `<button class="chip" aria-pressed="${!st.cidade && !F.salvos}" data-c="">💎 Achados</button>` +
     D.cidades.filter(c => c.n).map(c => `<button class="chip" aria-pressed="${st.cidade === c.id}" data-c="${c.id}">${esc(c.nome)} ${c.min ? `<small>${mil(c.min)}</small>` : ''}</button>`).join('');
   $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => b.dataset.c ? irCidade(b.dataset.c) : irInicio());
   const sel = $('#chips [aria-pressed=true]');
@@ -513,40 +592,43 @@ function textoAtualizado() {
   const dia = d.toDateString() === h.toDateString() ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
   return `Preços de ${dia}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 }
-function porques(i) {
+function porques(i, max = 6) {
   const r = [];
-  if (i.preco && i.preco <= 3500) r.push(['g', 'até R$ 3.500']);
-  if (i.fit === 'otimo') r.push(['g', 'camas certas para 6']);
-  else if (i.fit === 'bom') r.push(['g', '2 camas de casal']);
-  const p = pontoCarnaval(i);
-  if (i.km != null) r.push(['p', km(i.km) + ' do carnaval']);
-  const n = melhorNota(i); if (n) r.push(['', notaTxt(n)]);
-  if (i.apto) r.push(['g', 'apartamento']);
-  if (i.ar) r.push(['g', 'ar em todos os quartos']);
-  if (i.praiaM != null && i.praiaM <= 600) r.push(['g', i.praiaM + ' m da praia']);
-  if ((i.bares || 0) + i.rest >= 5) r.push(['g', ((i.bares || 0) + i.rest) + ' bares e restaurantes a pé']);
-  if (i.beira) r.push(['', 'beira-mar']);
-  return r;
+  if (i.preco && i.preco <= 3500) r.push(['g', '💰 até R$ 3.500']);
+  const bares = (i.bares || 0) + i.rest;
+  if (bares >= 5) r.push(['p', `🍻 ${bares} bares e restaurantes a pé`]);
+  if (i.km != null && i.km <= 1.5) r.push(['p', `🎉 ${km(i.km)} do carnaval`]);
+  if (i.praiaM != null && i.praiaM <= 600) r.push(['g', `🏖 ${i.praiaM} m da praia`]);
+  if (i.ar) r.push(['g', '❄ ar em todos os quartos']);
+  if (i.fit === 'otimo') r.push(['g', '🛏 camas certas']); else if (i.fit === 'bom') r.push(['g', '🛏 2 camas de casal']);
+  if (i.nv) r.push(['g', '✨ reformado ou novo']);
+  if (i.apto) r.push(['', '🏢 apartamento']);
+  const n = melhorNota(i); if (n && (n.s === 'b' ? n.nota >= 9 : n.nota >= 4.85)) r.push(['', notaTxt(n)]);
+  return r.slice(0, max);
 }
-function cardTop(i, k) {
-  return `<div class="tcard" data-id="${i.id}" role="button" tabindex="0" aria-label="${k + 1}º: ${esc(i.nome)}">
-    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 480))}')"><span class="rank">${k + 1}º</span><span class="cid">${esc(CID[i.c].nome)}</span>
-      <button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div>
-    <div class="bd"><div class="ttl">${esc(i.nome)}</div>
-      <div class="why">${porques(i).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>
+const chipsWhy = (i, max) => `<div class="why">${porques(i, max).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>`;
+function cardTop(i, k, ach) {
+  const rot = ach ? '💎 Achado' : (k + 1) + 'º do dia';
+  return `<div class="tcard" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(rot)}: ${esc(i.nome)}">
+    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 480))}')"><span class="rank${ach ? ' ach' : ''}">${rot}</span><span class="cid">${esc(CID[i.c].nome)}</span>
+      <button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}</div>
+    <div class="bd"><div class="ttl">${esc(i.nome)}</div>${chipsWhy(i, 4)}
       <div class="pr" style="display:flex;align-items:baseline;gap:6px"><span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)}/pessoa · 7 noites</span></div></div></div>`;
 }
+const climaTxt = cl => cl ? `🌦 Chuva forte em ~${String(cl.diasForte).replace('.', ',')} de 7 dias · máx ${cl.max}°` : '';
 function cardPraia(c) {
   const cv = c.carnaval;
   return `<button class="ccard" data-c="${c.id}"><b>${esc(c.nome)}</b>
-    <div class="big">${c.min ? `desde <strong>${mil(c.min)}</strong> · típico ${mil(c.med)}` : c.n + ' anúncios'}</div>
-    ${cv ? `<div class="score"><span>Carnaval <em>${bolas(cv.agito)}</em></span><span>Passeio <em>${bolas(cv.passeio)}</em></span></div><div class="s">${esc(cv.resumo)}</div>` : ''}</button>`;
+    <div class="big">${c.achados ? `<strong>${c.achados} ${c.achados === 1 ? 'achado' : 'achados'} 💎</strong> · ` : ''}${c.min ? `desde ${mil(c.min)}` : c.n + ' anúncios'}</div>
+    ${cv ? `<div class="score"><span>Carnaval <em>${bolas(cv.agito)}</em></span><span>Praia <em>${bolas(cv.passeio)}</em></span></div>` : ''}
+    ${c.clima ? `<div class="cl">${climaTxt(c.clima)}</div>` : ''}${cv ? `<div class="s">${esc(cv.resumo)}</div>` : ''}</button>`;
 }
 function rodapeInicio() {
-  const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.carnaval ? b.carnaval.agito + b.carnaval.passeio : 0) - (a.carnaval ? a.carnaval.agito + a.carnaval.passeio : 0) || a.med - b.med);
-  $('#sheetInner').innerHTML = `<div class="shead"><div class="seg2"><button data-aba="top" aria-pressed="${st.aba === 'top'}">★ Top 5 de hoje</button><button data-aba="praias" aria-pressed="${st.aba === 'praias'}">Praias e carnaval</button></div></div>
+  const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.achados || 0) - (a.achados || 0) || (b.carnaval ? b.carnaval.agito + b.carnaval.passeio : 0) - (a.carnaval ? a.carnaval.agito + a.carnaval.passeio : 0));
+  const ajuda = `<button class="icard help" data-ajuda><b>Como ler</b><p>Cada lugar tem uma nota de 0 a 100: preço, noite a pé, praia, conforto e qualidade. Verde é nota alta. Toque para entender.</p></button>`;
+  $('#sheetInner').innerHTML = `<div class="shead"><div class="seg2"><button data-aba="top" aria-pressed="${st.aba === 'top'}">💎 Achados de hoje</button><button data-aba="praias" aria-pressed="${st.aba === 'praias'}">🏖 Praias</button></div></div>
     ${st.aba === 'top'
-      ? (D.top5.length ? `<div class="rail" id="rail">${D.top5.map(cardTop).join('')}</div>` : '<div class="hint">Ainda sem casas que cumprem tudo. Veja as praias.</div>')
+      ? (D.top5.length || D.achados.length ? `<div class="rail" id="rail">${D.top5.map((i, k) => cardTop(i, k)).join('')}${D.achados.slice(0, 12).map(i => cardTop(i, 0, true)).join('')}${ajuda}</div>` : '<div class="hint">Ainda sem achados hoje. Veja as praias.</div>')
       : `<div class="rail" id="rail">${praias.map(cardPraia).join('')}</div>`}`;
   $('#sheetInner').querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { st.aba = b.dataset.aba; rodapeInicio(); });
   const rail = $('#rail');
@@ -569,28 +651,26 @@ function miniCard(i) {
   const preco = i.preco ? `<span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)}/pessoa</span>`
     : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio</span>`;
   return `<div class="mini${i.id === selId ? ' sel' : ''}" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(i.nome)}">
-    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 320))}')"><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div>
-    <div class="bd"><div class="srcs">${i.tc ? `<span class="medal">${i.tc}º da praia</span>` : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
+    <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 320))}')"><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}</div>
+    <div class="bd"><div class="srcs">${i.tc ? `<span class="medal">${i.tc}º da praia</span>` : i.ac ? '<span class="medal ach">💎 Achado</span>' : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
     <div class="ttl">${esc(i.nome)}</div>
-    <div class="meta">${esc([i.apto ? 'Apto' : '', i.km != null ? km(i.km) + ' do carnaval' : '', i.praiaM != null ? (i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)) + ' da praia' : '', notaTxt(melhorNota(i))].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${esc([i.apto ? 'Apto' : '', i.praiaM != null ? (i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)) + ' da praia' : '', i.km != null ? km(i.km) + ' da festa' : '', ((i.bares || 0) + i.rest) ? ((i.bares || 0) + i.rest) + ' bares/rest.' : ''].filter(Boolean).join(' · '))}</div>
     <div class="pr">${preco}</div></div></div>`;
 }
-function cardInfoCidade(c) {
-  const cv = c.carnaval; if (!cv) return '';
-  return `<button class="icard" id="bInfo"><b>🎉 Carnaval ${AGITO[cv.agito]} · passeio ${bolas(cv.passeio)}</b><p>${esc(cv.resumo)}</p></button>`;
+function cardInfoCidade(c, n) {
+  const cv = c.carnaval;
+  return `<button class="icard" id="bInfo"><span class="n">${n} de ${POR[c.id].length} opções · ver lista</span>${cv ? `<b>🎉 Carnaval ${AGITO[cv.agito]} · praia ${bolas(cv.passeio)}</b><p>${esc(cv.resumo)}</p>` : ''}${c.clima ? `<div class="cl">${climaTxt(c.clima)}</div>` : ''}</button>`;
 }
 function rodapeCidade() {
   const c = CID[st.cidade];
   if (!POR[st.cidade]) { $('#sheetInner').innerHTML = '<div class="hint load">Carregando as casas…</div>'; ajustarAltura(); return; }
   const lista = atuais(), nf = filtrosAtivos();
   $('#sheetInner').innerHTML = `<div class="tools">
-      <div class="count">${lista.length} opções</div>
-      <button class="pill light" id="b35" aria-pressed="${F.max === 3500}" title="Só até R$ 3.500">≤ 3,5 mil</button>
-      <button class="pill light" id="bFilt">${ICON.filt} Filtros${nf ? '<span class="dot"></span>' : ''}</button>
+      <div class="qchips"><button class="chip f" id="bFilt">${ICON.filt.replace('<svg', '<svg width="15" height="15"')} Filtros${nf ? '<span class="dot"></span>' : ''}</button>${chipsRapidos(5)}</div>
       <button class="pill lbtn" id="bLista">${ICON.list} Lista</button></div>
-    ${lista.length ? `<div class="rail" id="rail">${cardInfoCidade(c)}${lista.slice(0, 60).map(miniCard).join('')}</div>` : `<div class="hint">Nenhuma opção com esses filtros. <button class="pill light" id="bLimpa" style="display:inline-flex;margin-top:8px">Limpar filtros</button></div>`}`;
+    ${lista.length ? `<div class="rail" id="rail">${cardInfoCidade(c, lista.length)}${lista.slice(0, 60).map(miniCard).join('')}</div>` : `<div class="hint">Nenhuma opção com esses filtros. <button class="pill light" id="bLimpa" style="display:inline-flex;margin-top:8px">Limpar filtros</button></div>`}`;
   $('#bFilt').onclick = abrirFiltros;
-  $('#b35').onclick = () => { F.max = F.max === 3500 ? 0 : 3500; atualizar(); };
+  ligarRapidos($('#sheetInner'));
   $('#bLista').onclick = () => mostrarLista(true);
   const bl = $('#bLimpa'); if (bl) bl.onclick = limparFiltros;
   const bi = $('#bInfo'); if (bi) bi.onclick = () => mostrarLista(true);
@@ -640,70 +720,101 @@ function ajustarAltura() {
 }
 
 // ---------- lista ----------
-function mostrarLista(v) {
+function mostrarLista(v, semHistorico) {
+  const desk = innerWidth >= 900;
+  if (!desk && v && !st.lista && !semHistorico) history.pushState({ m: 'l' }, '');
   st.lista = v;
-  if (innerWidth >= 900) v = true;
+  if (desk) v = true;
   $('#list').classList.toggle('hide', !v);
   if (v) desenharLista();
 }
+const voltarMapa = () => { if (history.state && history.state.m === 'l') history.back(); else mostrarLista(false); };
 function cardGrande(i) {
   const q = queda(i), fs = [...new Set(i.ofertas.map(o => o.s))];
   const preco = i.preco ? `<span class="price">${brl(i.preco)}</span><span class="pp">${brl(i.preco / D.viagem.adultos)} por pessoa · 7 noites</span>`
     : `<span class="price">${i.ofertas[0].diaria ? brl(i.ofertas[0].diaria) : 'Consultar'}</span><span class="pp">valor do anúncio, costuma ser por dia</span>`;
   const fotos = i.fotos.slice(0, 5);
-  const rk = !st.cidade && !F.salvos && i.top ? i.top + 'º do dia' : i.tc ? i.tc + 'º da praia' : '';
+  const rk = !st.cidade && !F.salvos && i.top ? i.top + 'º do dia' : i.tc ? i.tc + 'º da praia' : i.ac ? '💎 Achado' : '';
   return `<article class="card" data-id="${i.id}" tabindex="0">
     <div style="position:relative"><div class="gal">${fotos.map(f => `<img src="${esc(img(f, 720))}" alt="" loading="lazy" decoding="async">`).join('') || '<div style="width:100%"></div>'}</div>
-    ${rk ? `<span class="rank">${rk}</span>` : ''}<button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${fotos.length > 1 ? `<span class="gcount">${fotos.length} fotos</span>` : ''}</div>
+    ${rk ? `<span class="rank${!i.top && !i.tc ? ' ach' : ''}">${rk}</span>` : ''}<button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button>${notaBadge(i, 'foto')}${fotos.length > 1 ? `<span class="gcount">${fotos.length} fotos</span>` : ''}</div>
     <div class="bd"><div class="srcs">${fs.map(s => `<span class="sd ${s}">${SRC[s]}</span>`).join('')}${fitTxt(i)}${fs.length > 1 ? '<span class="pp">mesmo imóvel em ' + fs.length + ' sites</span>' : ''}</div>
       <div class="ttl">${esc(i.nome)}</div>
       <div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(CID[i.c].nome) ? i.bairro : '', CID[i.c].nome].filter(Boolean).join(' · '))}</div>
-      <div class="why">${porques(i).map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>
+      ${chipsWhy(i, 6)}
       ${i.nota ? `<div><span class="badge">✓ Conferido: ${esc(i.nota)}</span></div>` : ''}
       <div class="row">${preco}${q ? `<span class="badge g">↓ baixou ${mil(q)}</span>` : ''}</div></div></article>`;
 }
 let paginaLista = 30;
+const VOLTA = `<button class="lvolta" id="lVolta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Mapa</button>`;
 function desenharLista() {
   const nf = filtrosAtivos();
-  const rodape = `<p class="upd">${esc(textoAtualizado())} · Airbnb atualiza todo dia às 7h · Booking ${dataBR(D.fontes.b)} · OLX ${dataBR(D.fontes.o)}</p>`;
+  const fontes = `Airbnb atualiza todo dia às 7h · Booking ${D.fontes.b ? dataBR(D.fontes.b) : 'desatualizado'} · OLX ${D.fontes.o ? dataBR(D.fontes.o) : 'desatualizado'}`;
+  const rodape = `<p class="upd">${esc(textoAtualizado())} · ${fontes}</p>`;
   if (!st.cidade && !F.salvos) {
-    const praias = D.cidades.filter(c => c.n);
-    $('#list').innerHTML = `<div class="lhead"><h2>Top 5 de hoje</h2><p>Só apartamentos com nota alta, 2 quartos de casal, ar, praia a até 1 km e bares ou carnaval a pé. Os até R$ 3.500 (o valor do Rio) vêm primeiro; depois contam ar confirmado em todos os quartos, camas, vida noturna e praia.</p></div>
-      <div class="cards">${D.top5.map(cardGrande).join('')}</div>
-      <div class="lsec">Praias e carnaval<small>Com base na programação de 2026; a de 2027 sai em janeiro.</small></div>
+    const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.achados || 0) - (a.achados || 0));
+    $('#list').innerHTML = `<div class="lhead"><div class="lrow">${VOLTA}<h2>Achados de hoje</h2></div>
+        <p>O melhor para vocês em todas as praias: barato, perto da praia e de bares, com ar e camas certas. <button class="lnk" data-ajuda>Como a nota funciona</button></p></div>
+      <div class="lsec">★ Top 5<small>Só apartamentos com nota alta, camas certas e ar, perto da praia e da noite.</small></div>
+      <div class="cards">${D.top5.map(cardGrande).join('') || '<div class="empty">Nenhum hoje.</div>'}</div>
+      ${D.achados.length ? `<div class="lsec">💎 Mais achados<small>Nota da família alta, até R$ 3.800 e boa avaliação. Confira camas e ar no anúncio.</small></div>
+      <div class="cards">${D.achados.map(cardGrande).join('')}</div>` : ''}
+      <div class="lsec">🏖 Praias<small>Carnaval com base na programação de 2026 (a de 2027 sai em janeiro). Chuva: média de fevereiro de 2015 a 2025.</small></div>
       <div class="cards">${praias.map(c => `<div class="card" style="padding:4px 0">${cardPraia(c).replace('class="ccard"', 'class="ccard" style="width:100%;box-shadow:none"')}</div>`).join('')}</div>${rodape}
       <div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
     $('#list').querySelectorAll('.ccard').forEach(b => b.onclick = () => irCidade(b.dataset.c));
-    $('#lMapa').onclick = () => mostrarLista(false);
-    ligarCards($('#list'));
-    return;
+  } else {
+    const c = st.cidade ? CID[st.cidade] : null;
+    if (c && !POR[c.id]) { $('#list').innerHTML = '<div class="lhead"><h2>' + esc(c.nome) + '</h2></div><div class="load">Carregando…</div>'; return; }
+    const lista = atuais();
+    $('#list').innerHTML = `<div class="lhead"><div class="lrow">${VOLTA}<h2>${c ? esc(c.nome) : 'Salvos'}</h2></div>
+      <p>${lista.length} de ${baseAtual().length} opções${c && c.achados ? ` · ${c.achados} achados 💎` : ''}${c && c.min ? ` · desde ${brl(c.min)}` : ''}</p>
+      <div class="chips"><button class="chip" id="lFilt">${ICON.filt.replace('<svg', '<svg width="16" height="16"')} Filtros${nf ? ' (' + nf + ')' : ''}</button>${chipsRapidos(RAPIDOS.length)}
+        ${c ? `<button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button>` : ''}</div>
+      <div class="chips ord"><span class="olbl">Ordem:</span>${ORDENS.map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}</div></div>
+      ${c && c.carnaval ? `<div class="cinfo"><b>🎉 Carnaval ${AGITO[c.carnaval.agito]} · praia ${bolas(c.carnaval.passeio)}</b><br>${esc(c.carnaval.resumo)}${c.carnaval.aviso ? '<br><b>Atenção:</b> ' + esc(c.carnaval.aviso) : ''} <a href="${esc(c.carnaval.fonte)}" target="_blank" rel="noopener">Fonte</a>${c.clima ? '<br>' + climaTxt(c.clima) + ' (pancadas, quase sempre à tarde)' : ''}</div>` : ''}
+      <div class="cards">${lista.slice(0, paginaLista).map(cardGrande).join('') || `<div class="empty">Nenhuma opção com esses filtros.<br><button class="pill" id="lLimpa" style="display:inline-flex;margin-top:12px">Limpar filtros</button></div>`}</div>
+      ${lista.length > paginaLista ? `<div style="text-align:center;padding:8px"><button class="pill light" id="lMais" style="display:inline-flex">Mostrar mais ${Math.min(30, lista.length - paginaLista)}</button></div>` : ''}
+      ${rodape}<div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
+    $('#lFilt').onclick = abrirFiltros;
+    ligarRapidos($('#list'));
+    const ls = $('#lSal'); if (ls) ls.onclick = () => { F.salvos = !F.salvos; atualizar(); };
+    $('#list').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.ordem = b.dataset.o; atualizar(); });
+    const m = $('#lMais'); if (m) m.onclick = () => { paginaLista += 30; desenharLista(); };
+    const l = $('#lLimpa'); if (l) l.onclick = limparFiltros;
   }
-  const c = st.cidade ? CID[st.cidade] : null;
-  if (c && !POR[c.id]) { $('#list').innerHTML = '<div class="lhead"><h2>' + esc(c.nome) + '</h2></div><div class="load">Carregando…</div>'; return; }
-  const lista = atuais();
-  $('#list').innerHTML = `<div class="lhead"><h2>${c ? esc(c.nome) : 'Salvos'}</h2>
-    <p>${lista.length} opções${c && c.min ? ` · desde ${brl(c.min)} · típico ${brl(c.med)}` : ''}</p>
-    <div class="chips"><button class="chip" id="lFilt">${ICON.filt.replace('<svg', '<svg width="16" height="16"')} Filtros${nf ? ' (' + nf + ')' : ''}</button>
-      <button class="chip" id="l35" aria-pressed="${F.max === 3500}">Até R$ 3.500</button><button class="chip" id="lApto" aria-pressed="${F.apto}">Só apartamento</button>
-      ${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['praia', 'Perto da praia'], ['nota', 'Melhor nota'], ['queda', 'Baixou']].map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}
-      ${c ? `<button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button>` : ''}</div></div>
-    ${c && c.carnaval ? `<div class="cinfo"><b>🎉 Carnaval ${AGITO[c.carnaval.agito]} · passeio ${bolas(c.carnaval.passeio)}</b><br>${esc(c.carnaval.resumo)}${c.carnaval.aviso ? '<br><b>Atenção:</b> ' + esc(c.carnaval.aviso) : ''} <a href="${esc(c.carnaval.fonte)}" target="_blank" rel="noopener">Fonte</a></div>` : ''}
-    <div class="cards">${lista.slice(0, paginaLista).map(cardGrande).join('') || `<div class="empty">Nenhuma opção com esses filtros.<br><button class="pill" id="lLimpa" style="display:inline-flex;margin-top:12px">Limpar filtros</button></div>`}</div>
-    ${lista.length > paginaLista ? `<div style="text-align:center;padding:8px"><button class="pill light" id="lMais" style="display:inline-flex">Mostrar mais ${Math.min(30, lista.length - paginaLista)}</button></div>` : ''}
-    ${rodape}<div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
-  $('#lFilt').onclick = abrirFiltros;
-  $('#l35').onclick = () => { F.max = F.max === 3500 ? 0 : 3500; atualizar(); };
-  $('#lApto').onclick = () => { F.apto = !F.apto; atualizar(); };
-  const ls = $('#lSal'); if (ls) ls.onclick = () => { F.salvos = !F.salvos; atualizar(); };
-  $('#list').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.ordem = b.dataset.o; atualizar(); });
-  $('#lMapa').onclick = () => mostrarLista(false);
-  const m = $('#lMais'); if (m) m.onclick = () => { paginaLista += 30; desenharLista(); };
-  const l = $('#lLimpa'); if (l) l.onclick = limparFiltros;
+  $('#lMapa').onclick = voltarMapa;
+  $('#lVolta').onclick = voltarMapa;
   ligarCards($('#list'));
   $('#list').querySelectorAll('.gal').forEach(g => g.onclick = e => { if (g.scrollLeft % g.clientWidth > 4) e.stopPropagation(); });
 }
 
 // ---------- detalhe ----------
+function quebra(i, c) {
+  if (!i.nf || !i.np5) return '';
+  const [pp, pn, pr, pc, pq] = i.np5;
+  const p = pontoCarnaval(i), cv = c.carnaval || {};
+  const linhas = [
+    ['💰 Preço', pp, 30, `${brl(i.preco)} pelas 7 noites, ${brl(i.preco / D.viagem.adultos)} por pessoa. ${i.preco <= 3500 ? 'Abaixo dos R$ 3.500 do Rio.' : 'Acima dos R$ 3.500 do Rio em ' + brl(i.preco - 3500) + '.'}`],
+    ['🍻 Noite', pn, 25, (i.bares == null ? 'Sem contagem de bares (local aproximado). ' : `${i.bares} ${i.bares === 1 ? 'bar' : 'bares'} e ${i.rest} ${i.rest === 1 ? 'restaurante ou lanchonete' : 'restaurantes ou lanchonetes'} a até 500 m. `) + (i.km != null ? `Festa do carnaval a ${km(i.km)}${p ? ', na ' + p.nome.replace(/ \(.*\)$/, '') : ''}.` : '')],
+    ['🏖 Praia', pr, 15, (i.praiaM != null ? `${i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)} da praia, em linha reta. ` : 'Distância da praia desconhecida. ') + `Praias de ${c.nome}: ${bolas(cv.passeio || 3)}.`],
+    ['🛏 Conforto', pc, 20, [FIT[i.fit] ? FIT[i.fit][1] : 'camas não informadas', i.ar ? 'ar em todos os quartos' : i.arNao ? 'ar só em parte dos quartos' : 'ar sem confirmação por quarto', i.apto ? 'apartamento' : (i.tipo || 'tipo não informado')].join(' · ')],
+    ['⭐ Qualidade', pq, 10, [notaTxt(melhorNota(i)), i.ofertas.some(o => /Preferido/.test(o.extra)) ? 'Preferido dos hóspedes' : '', i.nv ? 'o anúncio diz: “' + i.nv + '”' : ''].filter(Boolean).join(' · ')],
+  ];
+  const rot = i.top ? i.top + 'º no top 5 de hoje' : i.tc ? i.tc + 'º em ' + c.nome : i.ac ? '💎 Achado' : 'Nota da família';
+  return `<div class="scorebox"><div class="head">${notaBadge(i, 'big')}<div><b>${esc(rot)}</b><span>Nota da família, de 0 a 100. <button class="lnk" data-ajuda>Como funciona</button></span></div></div>
+    ${linhas.map(([t, v, m, x]) => `<div class="part"><span>${t}</span><span class="pbar"><i style="width:${Math.max(0, Math.min(100, Math.round(100 * v / m)))}%"></i></span><b>${v}/${m}</b><p>${esc(x)}</p></div>`).join('')}</div>`;
+}
+function atencao(i) {
+  const r = [];
+  if (i.km != null && i.km > 2) r.push(`A festa fica a ${km(i.km)}: vai precisar de carro ou Uber.`);
+  if (i.praiaM != null && i.praiaM > 1000) r.push(`A praia fica a ${km(i.praiaM / 1000)}.`);
+  if (i.bares != null && i.bares + i.rest < 3) r.push('Quase nada aberto à noite por perto, pelo mapa.');
+  if (!i.apto && /casa|sobrado|chal/i.test(i.tipo || '')) r.push('É casa, não apartamento.');
+  if (i.preco && !notaBoa(i)) r.push('Poucas avaliações ou nota abaixo de 4,7: veja os comentários.');
+  return r.length ? `<div class="attn"><b>Pontos de atenção</b><ul>${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+}
+
 function abrir(id, semHistorico) {
   const i = IM[id]; if (!i) return;
   selId = id;
@@ -728,9 +839,10 @@ function abrir(id, semHistorico) {
     : i.arTxt ? `<div class="box warn">❄ Ar-condicionado: confirme se é em todos os quartos.<q>“${esc(i.arTxt)}”</q></div>`
     : i.ofertas.some(o => o.s === 'o') ? '' : `<div class="box warn">❄ Tem ar-condicionado, mas o anúncio não diz se é em todos os quartos. Pergunte antes de reservar.</div>`;
   const p = pontoCarnaval(i);
-  const viz = i.aprox || i.bares == null ? '' : `<br>A até 500 m, pelo OpenStreetMap: <b>${i.bares} ${i.bares === 1 ? 'bar' : 'bares'}</b>, ${i.rest} restaurantes, lanchonetes e sorveterias${i.pracas ? ', ' + i.pracas + (i.pracas === 1 ? ' praça' : ' praças') : ''}.`;
-  const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}${viz}</div>` : '';
-  const porque = i.top || i.tc ? `<div class="topbox"><b>${i.top ? i.top + 'º no top 5 de hoje' : i.tc + 'º em ' + esc(c.nome)}</b><div class="why">${porques(i).map(([cl, t]) => `<span class="${cl}">${esc(t)}</span>`).join('')}</div></div>` : '';
+  const viz = i.aprox || i.bares == null ? '' : `<br>A até 500 m, pelo OpenStreetMap: <b>${i.bares} ${i.bares === 1 ? 'bar' : 'bares'}</b>, ${i.rest} ${i.rest === 1 ? 'restaurante ou lanchonete' : 'restaurantes, lanchonetes e sorveterias'}${i.pracas ? ', ' + i.pracas + (i.pracas === 1 ? ' praça' : ' praças') : ''}.`;
+  const cl = c.clima;
+  const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}${viz}${cl ? '<br>' + climaTxt(cl) + ' no carnaval (pancadas, quase sempre à tarde).' : ''}</div>` : '';
+  const porque = quebra(i, c) + atencao(i);
   $('#det').innerHTML = `<div class="gwrap"><div class="gal" id="dgal">${fotos.map(f => f ? `<img src="${esc(img(f, 960))}" alt="" decoding="async">` : '<div style="width:100%"></div>').join('')}</div>
       ${fotos.length > 1 ? `<span class="gcount" id="dcount">1 / ${fotos.length}</span>` : ''}
       <button class="back" id="dBack" aria-label="Voltar">${ICON.back}</button>
@@ -786,47 +898,97 @@ function abrirFiltros() {
   const precos = baseAtual().filter(i => i.preco).map(i => i.preco).sort((a, b) => a - b);
   const lo = Math.floor((precos[0] || 2000) / 500) * 500, hi = Math.ceil((precos[Math.floor(precos.length * .95)] || 10000) / 500) * 500;
   const tmp = JSON.parse(JSON.stringify(F));
-  $('#filtros').innerHTML = `<div class="fsheet" role="dialog" aria-modal="true" aria-label="Filtros"><div class="grab"></div><h3>Filtros</h3>
+  $('#filtros').innerHTML = `<div class="fsheet" role="dialog" aria-modal="true" aria-label="Filtros">
+    <div class="fhead"><h3>Filtros</h3><button class="xbtn" id="fX" aria-label="Fechar">✕</button></div>
+    <div class="fgroup"><label class="t">O que vocês querem</label><div class="seg">${RAPIDOS.map(([k, t]) => `<button data-q="${k}">${t}</button>`).join('')}</div></div>
     <div class="fgroup"><label class="t" for="fMax">Preço máximo pelas 7 noites</label><div class="rv" id="fMaxV"></div>
-      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(F.max || hi, hi)}"><div class="pp" id="fMaxP"></div>
-      <div class="seg" style="margin-top:8px"><button id="f35" type="button">Até R$ 3.500 (o valor do Rio)</button></div></div>
-    <div class="fgroup"><label class="t">Tipo</label><div class="seg"><button data-k="apto" data-v="0">Qualquer</button><button data-k="apto" data-v="1">Só apartamento</button></div></div>
-    <div class="fgroup"><label class="t">Ar-condicionado</label><div class="seg"><button data-k="arOk" data-v="0">Qualquer</button><button data-k="arOk" data-v="1">Confirmado em todos os quartos</button></div></div>
-    <div class="fgroup"><label class="t">Camas</label><div class="seg"><button data-k="camas" data-v="0">Qualquer</button><button data-k="camas" data-v="1">2 casais + camas para os outros 2</button></div></div>
-    <div class="fgroup"><label class="t">Distância do carnaval</label><div class="seg">${[[0, 'Qualquer'], [1, 'Até 1 km'], [2, 'Até 2 km'], [5, 'Até 5 km']].map(([v, t]) => `<button data-k="perto" data-v="${v}">${t}</button>`).join('')}</div></div>
-    <div class="fgroup"><label class="t">Avaliação</label><div class="seg"><button data-k="nota" data-v="0">Qualquer</button><button data-k="nota" data-v="1">Só nota alta</button></div></div>
+      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(F.max || hi, hi)}"><div class="pp" id="fMaxP"></div></div>
+    <div class="fgroup"><label class="t">Distância da festa do carnaval</label><div class="seg">${[[0, 'Qualquer'], [1, 'Até 1 km'], [2, 'Até 2 km'], [5, 'Até 5 km']].map(([v, t]) => `<button data-k="perto" data-v="${v}">${t}</button>`).join('')}</div></div>
     <div class="fgroup"><label class="t">Sites</label><div class="seg">${['a', 'b', 'o'].map(s => `<button data-s="${s}">${SRC[s]}</button>`).join('')}</div></div>
-    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['praia', 'Perto da praia'], ['nota', 'Melhor nota'], ['queda', 'Baixou de preço']].map(([k, t]) => `<button data-k="ordem" data-v="${k}">${t}</button>`).join('')}</div></div>
-    <div class="fbtns"><button class="clear" id="fClear">Limpar</button><button class="ok" id="fOk">Ver opções</button></div></div>`;
+    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${ORDENS.map(([k, t]) => `<button data-k="ordem" data-v="${k}">${t}</button>`).join('')}</div></div>
+    <div class="fbtns"><button class="clear" id="fClear">Limpar tudo</button><button class="ok" id="fOk">Ver opções</button></div></div>`;
   const r = $('#fMax');
-  const val = (k, v) => k === 'ordem' ? v : k === 'perto' ? +v : v === '1';
+  const val = (k, v) => k === 'ordem' ? v : +v;
   const pintar = () => {
     $('#filtros').querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', tmp[b.dataset.k] === val(b.dataset.k, b.dataset.v)));
+    $('#filtros').querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', !!tmp.q[b.dataset.q]));
     $('#filtros').querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', tmp.fontes[b.dataset.s]));
-    const v = +r.value; tmp.max = v >= hi ? 0 : v; $('#f35').setAttribute('aria-pressed', tmp.max === 3500);
+    const v = +r.value; tmp.max = v >= hi ? 0 : v;
     $('#fMaxV').textContent = tmp.max ? 'Até ' + brl(tmp.max) : 'Qualquer valor';
     $('#fMaxP').textContent = tmp.max ? brl(tmp.max / D.viagem.adultos) + ' por pessoa' : '';
-    const salvo = JSON.stringify(F); Object.assign(F, tmp); const n = atuais().length; Object.assign(F, JSON.parse(salvo));
-    $('#fOk').textContent = `Ver ${n} opções`;
+    const salvo = JSON.stringify(F); Object.assign(F, JSON.parse(JSON.stringify(tmp))); const n = atuais().length; Object.assign(F, JSON.parse(salvo));
+    $('#fOk').textContent = `Ver ${n} ${n === 1 ? 'opção' : 'opções'}`;
   };
   r.oninput = pintar;
-  $('#f35').onclick = () => { r.value = tmp.max === 3500 ? hi : Math.max(lo, 3500); pintar(); };
   $('#filtros').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { tmp[b.dataset.k] = val(b.dataset.k, b.dataset.v); pintar(); });
+  $('#filtros').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { tmp.q[b.dataset.q] = !tmp.q[b.dataset.q]; pintar(); });
   $('#filtros').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tmp.fontes[b.dataset.s] = !tmp.fontes[b.dataset.s]; if (!Object.values(tmp.fontes).some(Boolean)) tmp.fontes[b.dataset.s] = true; pintar(); });
-  const aplicar = () => { Object.assign(F, tmp); fecharFiltros(); atualizar(); };
-  $('#fClear').onclick = () => { fecharFiltros(); limparFiltros(); };
-  $('#fOk').onclick = aplicar;
+  // fechar de qualquer jeito (X, fora, voltar do celular) aplica o que foi escolhido
+  const aplicar = () => { Object.assign(F, tmp); fecharFiltros(); atualizar(); enquadrar(); };
+  $('#fClear').onclick = () => { Object.assign(tmp, { max: 0, perto: 0, q: {}, ordem: 'nf', fontes: { a: true, b: true, o: true } }); r.value = hi; pintar(); };
+  $('#fOk').onclick = aplicar; $('#fX').onclick = aplicar;
   $('#filtros').onclick = e => { if (e.target.id === 'filtros') aplicar(); };
+  $('#filtros')._aplicar = aplicar;
   pintar();
   $('#filtros').classList.remove('hide');
+  history.pushState({ m: 'f' }, '');
 }
-const fecharFiltros = () => $('#filtros').classList.add('hide');
-function limparFiltros() { Object.assign(F, { max: 0, nota: false, camas: false, perto: 0, apto: false, arOk: false, salvos: false, ordem: 'reco', fontes: { a: true, b: true, o: true } }); atualizar(); }
+function fecharFiltros(jaVoltou) {
+  $('#filtros').classList.add('hide');
+  if (!jaVoltou && history.state && history.state.m === 'f') history.back();
+}
+function limparFiltros() { Object.assign(F, { max: 0, perto: 0, q: {}, salvos: false, ordem: 'nf', fontes: { a: true, b: true, o: true } }); atualizar(); }
+
+// ---------- como funciona ----------
+function abrirAjuda() {
+  $('#ajuda').innerHTML = `<div class="fsheet ajuda" role="dialog" aria-modal="true" aria-label="Como funciona">
+    <div class="fhead"><h3>Como funciona</h3><button class="xbtn" id="aX" aria-label="Fechar">✕</button></div>
+    <p>O site junta os aluguéis do Airbnb, do Booking e da OLX para 5 a 12 de fevereiro, para 6 pessoas, e dá a cada um uma <b>nota da família</b> de 0 a 100:</p>
+    <ul class="aj">
+      <li><b>💰 Preço, até 30 pontos.</b> Quanto mais barato, melhor. R$ 3.500 (a proposta do Rio) vale 24.</li>
+      <li><b>🍻 Noite, até 25.</b> Bares, restaurantes e lanchonetes a até 500 m (mapa do OpenStreetMap) e a distância até a festa do carnaval.</li>
+      <li><b>🏖 Praia, até 15.</b> Distância até a praia e o quanto a praia da cidade é gostosa.</li>
+      <li><b>🛏 Conforto, até 20.</b> 2 quartos com cama de casal e camas de solteiro para os outros 2, ar em todos os quartos e ser apartamento.</li>
+      <li><b>⭐ Qualidade, até 10.</b> Nota dos hóspedes, selo de preferido e anúncio que fala em reformado ou novo.</li>
+    </ul>
+    <p>As praias que mais chovem no carnaval perdem até 2 pontos. Em todas chove em boa parte dos dias, quase sempre pancada à tarde.</p>
+    <p><b>💎 Achado</b>: nota 68 ou mais, até R$ 3.800, boa avaliação e bares ou festa perto. <b>Top 5</b>: os melhores apartamentos com camas certas e ar, no máximo 3 por praia.</p>
+    <h4>Para navegar</h4>
+    <ul class="aj">
+      <li>Escolha uma praia no topo ou no mapa.</li>
+      <li>No mapa, cada etiqueta é o preço das 7 noites. <b>Verde</b> é nota alta e 💎 é achado. As bolinhas com número juntam vários: toque para aproximar.</li>
+      <li>Os botões rápidos (💎 Achados, Até R$ 3.500…) ligam e desligam com um toque.</li>
+      <li>Para voltar, use a seta <b>‹</b> ou o voltar do celular. ♥ guarda para comparar depois.</li>
+    </ul>
+    <h4>De onde vêm os preços</h4>
+    <p>Airbnb: atualizado sozinho todo dia às 7h. O que foi alugado some e o que é novo aparece. Booking e OLX não deixam robôs entrar, então são atualizados à mão de tempos em tempos (a data aparece no preço) e somem depois de 21 dias sem atualização.</p>
+    <div class="fbtns"><button class="ok" id="aOk">Entendi</button></div></div>`;
+  const fechar = () => fecharAjuda();
+  $('#aX').onclick = fechar; $('#aOk').onclick = fechar;
+  $('#ajuda').onclick = e => { if (e.target.id === 'ajuda') fechar(); };
+  $('#ajuda').classList.remove('hide');
+  history.pushState({ m: 'a' }, '');
+  try { localStorage.setItem('litoral-ajuda-v1', '1'); } catch {}
+}
+function fecharAjuda(jaVoltou) {
+  $('#ajuda').classList.add('hide');
+  if (!jaVoltou && history.state && history.state.m === 'a') history.back();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ajuda]'); if (b) { e.stopPropagation(); e.preventDefault(); abrirAjuda(); } }, true);
+
+// topo: volta, titulo e resumo do que esta na tela
+function barra() {
+  const c = st.cidade && CID[st.cidade];
+  $('#bVolta').classList.toggle('hide', !c && !F.salvos);
+  $('#tit').textContent = c ? c.nome : F.salvos ? 'Salvos' : 'Carnaval no litoral';
+  $('#sub').textContent = c ? [`${c.n} opções`, c.achados ? c.achados + ' achados 💎' : '', c.carnaval ? 'carnaval ' + AGITO[c.carnaval.agito] : ''].filter(Boolean).join(' · ')
+    : F.salvos ? `${salvos.size} ${salvos.size === 1 ? 'salvo' : 'salvos'}` : `5 a 12 fev · 6 pessoas · ${textoAtualizado() || '3 quartos'}`;
+}
 
 // ---------- navegacao ----------
 function atualizar() {
   paginaLista = 30;
-  chips();
+  chips(); barra();
   if (st.cidade || F.salvos) {
     if (st.cidade) { rodapeCidade(); pinoCarnaval(st.cidade); } else { limparFixos(); $('#sheetInner').innerHTML = ''; ajustarAltura(); }
     desenharPinos();
@@ -835,9 +997,9 @@ function atualizar() {
 }
 async function irCidade(id, semHistorico) {
   st.cidade = id; selId = null; F.salvos = false;
-  if (!semHistorico) history.replaceState(null, '', '#' + id);
+  if (!semHistorico) history.replaceState(history.state, '', '#' + id);
   const c = CID[id];
-  limparPinos(); limparFixos(); chips(); rodapeCidade();
+  limparPinos(); limparFixos(); chips(); barra(); rodapeCidade();
   if (st.lista || innerWidth >= 900) desenharLista();
   map.flyTo({ center: [c.lng, c.lat], zoom: c.zoom, padding: pad(), duration: 700, essential: true });
   await carregar(id);
@@ -849,9 +1011,9 @@ async function irCidade(id, semHistorico) {
   const l = atuais(); if (l[0]) { selId = l[0].id; document.querySelectorAll('.mini').forEach(el => el.classList.toggle('sel', el.dataset.id === selId)); }
   if (innerWidth >= 900) $('#list').scrollTop = 0;
 }
-function irInicio() {
+function irInicio(semHistorico) {
   st.cidade = null; selId = null; F.salvos = false;
-  history.replaceState(null, '', '#');
+  if (!semHistorico) history.replaceState(history.state, '', '#');
   atualizar();
   requestAnimationFrame(() => map.fitBounds([[-47.05, -24.40], [-44.85, -23.35]], { padding: pad(), duration: 800 }));
 }
@@ -863,12 +1025,24 @@ async function lerHash() {
   }
 }
 addEventListener('popstate', () => {
+  const s = history.state || {};
+  if (!$('#ajuda').classList.contains('hide') && s.m !== 'a') return fecharAjuda(true);
+  if (!$('#filtros').classList.contains('hide') && s.m !== 'f') { const a = $('#filtros')._aplicar; if (a) a(); else $('#filtros').classList.add('hide'); return; }
   if (location.hash.includes('/')) return lerHash();
-  fechar();
+  if (!$('#det').classList.contains('hide')) fechar();
+  if (st.lista && innerWidth < 900 && s.m !== 'l') { st.lista = false; $('#list').classList.add('hide'); }
   const c = decodeURIComponent(location.hash.slice(1));
-  if (c && CID[c] && st.cidade !== c) irCidade(c, true); else if (!c && st.cidade) irInicio();
+  if (c && CID[c] && st.cidade !== c) irCidade(c, true); else if (!c && st.cidade) irInicio(true);
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#filtros').classList.contains('hide')) fecharFiltros(); else if (!$('#det').classList.contains('hide')) history.state && history.state.det ? history.back() : fechar(); } });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#ajuda').classList.contains('hide')) fecharAjuda();
+  else if (!$('#filtros').classList.contains('hide')) $('#filtros')._aplicar();
+  else if (!$('#det').classList.contains('hide')) history.state && history.state.det ? history.back() : fechar();
+  else if (st.lista && innerWidth < 900) voltarMapa();
+});
+$('#bVolta').onclick = () => irInicio();
+$('#bAjuda').onclick = abrirAjuda;
 $('#bSalvos').onclick = async () => {
   st.cidade = null; F.salvos = true; selId = null;
   $('#sheetInner').innerHTML = '<div class="hint load">Carregando os salvos…</div>';
@@ -882,8 +1056,8 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 fetch('dados/resumo.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
   D = d;
   D.cidades.forEach(c => CID[c.id] = c);
-  D.top5 = D.top5.map(conv); D.top5.forEach(i => IM[i.id] = i);
-  $('#sub').textContent = `5 a 12 fev · 6 pessoas · ${textoAtualizado() || '3 quartos'}`;
+  D.top5 = D.top5.map(conv); D.achados = (D.achados || []).map(conv); [...D.top5, ...D.achados].forEach(i => IM[i.id] = i);
+  barra();
   contarSalvos();
   iniciarMapa();
   map.on('load', () => {
@@ -891,6 +1065,8 @@ fetch('dados/resumo.json', { cache: 'no-cache' }).then(r => r.json()).then(d => 
     if (c && CID[c]) lerHash();
     else { atualizar(); requestAnimationFrame(() => map.fitBounds([[-47.05, -24.40], [-44.85, -23.35]], { padding: pad(), duration: 0 })); }
     if (innerWidth >= 900) mostrarLista(true);
+    let viu = false; try { viu = !!localStorage.getItem('litoral-ajuda-v1'); } catch {}
+    if (!viu && !location.hash.includes('/')) setTimeout(abrirAjuda, 700);
   });
 }).catch(() => { document.body.insertAdjacentHTML('beforeend', '<div class="hint" style="position:fixed;top:120px;left:12px;right:12px;z-index:99">Não consegui carregar os dados. Tente recarregar a página.</div>'); });
 })();

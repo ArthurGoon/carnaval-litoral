@@ -13,14 +13,14 @@ const ARQ = path.join(DIR_DADOS, 'detalhes.json');
 const ARQ_FILA = path.join(DIR_DADOS, 'candidatos.json'); // escrito pelo juntar.mjs
 const det = (() => { try { return JSON.parse(fs.readFileSync(ARQ)); } catch { return {}; } })();
 const fila = (() => { try { return JSON.parse(fs.readFileSync(ARQ_FILA)); } catch { return []; } })();
-const velho = d => !d || !d.arTrechos || (Date.now() - new Date(d.quando).getTime()) > 30 * 864e5;
+const velho = d => !d || !d.arTrechos || !('novo' in d) || (Date.now() - new Date(d.quando).getTime()) > 30 * 864e5;
 const faltam = fila.filter(id => velho(det[id])).slice(0, MAX);
 console.log('candidatos', fila.length, '| sem detalhe', faltam.length);
 if (!faltam.length) process.exit(0);
 
 function ler() {
   const txt = document.body.innerText;
-  const out = { quartos: [], semSecao: false, arTodos: null, arTrecho: null, beiraMar: /à beira-mar|pé na areia/i.test(txt) };
+  const out = { quartos: [], semSecao: false, arTodos: null, arTrecho: null, beiraMar: /à beira-mar|pé na areia/i.test(txt), novo: null };
   const k = txt.indexOf('Onde você vai dormir');
   if (k < 0) out.semSecao = true;
   else {
@@ -39,6 +39,7 @@ function ler() {
   const trechos = [...fonte.matchAll(re)].map(m => m[0].trim());
   const forte = /((\d|tr[eê]s|quatro|todos os|todas as|cada|nos|os)\s*(\d\s*)?(quartos|dormit[oó]rios|su[ií]tes)\s*(s[aã]o\s*)?(com|possuem|t[eê]m|tem|climatizad)[^.]{0,20}(ar|split))|((ar[- ]?condicionado|ar[- ]?cond\.?|splits?)\s*(\([^)]*\)\s*)?(em|nos|para)\s*(todos|todas|cada|os\s*\d|os\s*tr[eê]s|\d|tr[eê]s)\s*(os\s*)?(\d\s*)?(quartos|dormit[oó]rios|su[ií]tes|c[oô]modos))|quartos\s*(todos\s*)?climatizados/i;
   const todos = trechos.find(t => forte.test(t));
+  { const m = fonte.match(/[^.!\n"]{0,50}(rec[eé]m[- ]reformad\w*|reformad[oa]s?|rec[eé]m[- ]constru[ií]d\w*|totalmente nov[oa]|tudo novo|novinh[oa]|m[oó]veis novos|pr[eé]dio novo)[^.!\n"]{0,50}/i); out.novo = m ? m[0].trim().slice(0, 140) : ''; }
   out.arTrechos = [...new Set(trechos.map(t => t.slice(0, 200)))].slice(0, 10);
   if (todos) { out.arTodos = true; out.arTrecho = todos.slice(0, 160); }
   else { const q = trechos.find(t => /(quarto|dormit|su[ií]te)/i.test(t)); if (q) out.arTrecho = q.slice(0, 160); }

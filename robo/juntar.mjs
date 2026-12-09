@@ -12,6 +12,7 @@ const lerJSON = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f)); } 
 const CARNAVAL = lerJSON(path.join(RAIZ, 'carnaval.json'), {});
 const DETALHES = lerJSON(path.join(DIR_DADOS, 'detalhes.json'), {});
 const CURADORIA = lerJSON(path.join(RAIZ, 'curadoria.json'), {});
+const CLIMA = lerJSON(path.join(RAIZ, 'clima.json'), { cidades: {} }).cidades;
 
 // ---------- 1. ultimo arquivo de cada site ----------
 function ultimo(nome) {
@@ -23,6 +24,10 @@ function ultimo(nome) {
   return { dia: null, linhas: [] };
 }
 const fonte = { a: ultimo('airbnb'), b: ultimo('booking'), o: ultimo('olx') };
+const VALIDADE = 21;
+for (const [k, f] of Object.entries(fonte)) {
+  if (f.dia && (Date.now() - new Date(f.dia + 'T12:00:00').getTime()) / 864e5 > VALIDADE) { console.log(`${k}: dados de ${f.dia} vencidos (mais de ${VALIDADE} dias), fora do site`); f.linhas = []; f.vencido = f.dia; f.dia = null; }
+}
 for (const f of Object.values(fonte)) { const vistos = new Set(); f.linhas = f.linhas.filter(l => l && l.id && !vistos.has(l.id) && vistos.add(l.id)); }
 
 // ---------- 2. geografia ----------
@@ -140,7 +145,7 @@ for (const l of fonte.a.linhas) {
   imoveis.push({ k: 'a' + l.id, s: 'a', c, lat: l.lat, lng: l.lng, aprox: 0, bairro: l.bairro, nome: l.nome, tipo: l.tipo, quartos: l.quartos, camas: l.camas,
     nota: l.nota, aval: l.aval, total: l.total, fotos: l.fotos || [], extra: l.preferido ? 'Preferido dos hóspedes' : '',
     seguro: SEGURO(l.tipo) || (l.tipo === 'Condomínio'), ar: det ? arNosQuartos(det) : null,
-    det: det ? { quartos: det.quartos || [], sem: det.semSecao, beiraMar: det.beiraMar } : null });
+    det: det ? { quartos: det.quartos || [], sem: det.semSecao, beiraMar: det.beiraMar, novo: det.novo } : null });
 }
 for (const l of fonte.b.linhas) {
   const c = cidadePorLocal(l.lat, l.lng); if (!c || !l.total || l.total > TETO * 1.15) continue;
@@ -309,6 +314,7 @@ for (const g of Object.values(grupos)) {
   im.ar = arNao ? -1 : arSim ? 2 : (ars.length || g.some(x => x.s === 'a')) ? 1 : 0;
   const arTxt = (arNao || arSim || ars.find(a => a.txt) || {}).txt; if (arTxt) im.at = arTxt.slice(0, 180);
   if (det && det.beiraMar) im.bm = 1;
+  const nv = g.map(x => x.det && x.det.novo).find(Boolean); if (nv) im.nv = nv;
   if (g.some(x => x.arOlx)) im.ao = 1;
   const viz = local.aprox ? null : arredores(local.lat, local.lng);
   if (viz) { im.nb = viz.bares; im.nc = viz.comida; im.np = viz.pracas; if (viz.praia != null && viz.praia <= 5000) im.pm = viz.praia; im.nn = nivelNoite(viz); }
@@ -317,31 +323,47 @@ for (const g of Object.values(grupos)) {
   saida.push(im);
 }
 
-// ---------- 9. custo-beneficio e top do dia ----------
-// Pesa, nesta ordem: preco ate R$ 3.500 (a proposta do Rio era 3.500), apartamento, ar nos quartos, camas certas,
-// coisa para fazer a noite a pe (bares, restaurantes, carnaval) e perto da praia. Nota boa e obrigatoria no top.
+// ---------- 9. nota da familia (0 a 100) e top do dia ----------
+// Preco 30 + noite (centrinho e carnaval a pe) 25 + praia 15 + conforto (camas, ar, apartamento) 20 + qualidade 10.
 const ALVO = 3500;
-function valor(i) {
-  const cv = CARNAVAL[i.c] || { agito: 3, passeio: 3 };
-  const fitF = { otimo: 0.95, bom: 1, apertado: 1.15, nao: 1.5 }[i.fit] || 1.06;
-  const arF = i.ar === 2 ? 0.88 : i.ar === -1 ? 1.12 : 1;
-  const noiteF = i.nn === 3 ? 0.93 : i.nn === 2 ? 0.98 : i.nn === 1 ? 1.06 : 1.02;
-  const praiaF = i.pm == null ? 1.08 : i.pm <= 300 ? 0.95 : i.pm <= 600 ? 0.98 : i.pm <= 1000 ? 1.01 : 1.06;
-  const festaF = (1 + 0.03 * Math.min(i.km ?? 5, 6)) * (1 - 0.03 * (cv.agito - 3));
-  return i.p * fitF * arF * noiteF * praiaF * festaF * (i.sg ? 1 : 1.12) * (i._boa ? 1 : 1.08);
+const entre = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let k = 1; k < pts.length; k++) if (x <= pts[k][0]) { const [a, va] = pts[k - 1], [b, vb] = pts[k]; return va + (vb - va) * (x - a) / (b - a); } return pts[pts.length - 1][1]; };
+function notaFamilia(i) {
+  if (!i.p) return null;
+  const cv = CARNAVAL[i.c] || { passeio: 3 };
+  const preco = entre(i.p, [[2500, 30], [3500, 24], [4500, 13], [6500, 0]]);
+  // noite: bares e lanchonetes a ate 500 m (OpenStreetMap) + distancia ate a festa
+  const centro = i.nb == null ? 4 : Math.min(15, i.nb * 2.5 + (i.nc || 0) * 0.5);
+  const festa = i.km == null ? 0 : i.km <= 0.5 ? 10 : i.km <= 1 ? 8 : i.km <= 2 ? 4 : i.km <= 3 ? 2 : 0;
+  const noite = centro + festa;
+  // praia: distancia + quanto a praia e gostosa (passeio da cidade)
+  const dist = i.pm == null ? (i.ap ? 4 : 0) : entre(i.pm, [[150, 11], [300, 10], [500, 8], [800, 6], [1200, 3], [2000, 0]]);
+  const praia = dist + (cv.passeio - 1);
+  const camas = { otimo: 8, bom: 6, apertado: 1, nao: 0 }[i.fit] ?? 3;
+  const ar = i.ar === 2 ? 7 : i.ar === -1 ? 0 : i.ar === 1 ? 3 : 1;
+  const conforto = camas + ar + (i.sg ? 5 : /casa|sobrado|chal/i.test(i.t || '') ? 0 : 2);
+  // qualidade: nota dos hospedes, preferido, anuncio que fala em reformado ou novo
+  const o = i.o.filter(x => x.a >= 3).map(x => x.s === 'b' ? x.r / 2 : x.r).sort((a, b) => b - a)[0];
+  let qual = o == null ? 3 : entre(o, [[4.5, 1], [4.6, 3], [4.7, 5], [4.8, 7], [4.85, 8], [4.9, 9], [4.95, 10]]);
+  if (i.o.some(x => /Preferido/.test(x.x || ''))) qual += 1;
+  if (i.nv) qual += 2;
+  qual = Math.min(10, qual);
+  // chuva: tira ate 2 pontos das praias que mais chovem no carnaval
+  const cl = CLIMA[i.c]; const chuva = cl ? Math.max(0, Math.min(2, (cl.diasForte - 1.5) * 2)) : 0;
+  const partes = [preco, noite, praia, conforto, qual].map(v => Math.round(v));
+  return { total: Math.max(0, Math.round(preco + noite + praia + conforto + qual - chuva)), partes };
 }
-const serveTop = i => i.p && i.sg && i._boa && (i.fit === 'otimo' || i.fit === 'bom') && i.ar !== -1
-  && (i.nn >= 2 || (i.km != null && i.km <= 1)) && i.pm != null && i.pm <= 1000 && (CARNAVAL[i.c] || {}).agito >= 3;
-// sc: menor e melhor; os ate R$ 3.500 vem sempre antes
-for (const i of saida) if (i.p) i.sc = Math.round(valor(i)) + (i.p <= ALVO ? 0 : 100000);
+for (const i of saida) { const n = notaFamilia(i); if (n) { i.nf = n.total; i.np5 = n.partes; } }
+// achado: nota alta e barato, com nota boa dos hospedes
+for (const i of saida) if (i.nf >= 68 && i.np5[1] >= 8 && i.p <= 3800 && i._boa && i.fit !== 'nao' && i.ar !== -1) i.ac = 1;
+const serveTop = i => i.nf && i.np5[1] >= 10 && i.sg && i._boa && (i.fit === 'otimo' || i.fit === 'bom') && i.ar !== -1 && (CARNAVAL[i.c] || {}).agito >= 3;
 const top5 = [], porCid = {};
-for (const i of saida.filter(i => serveTop(i) && i.p <= 4500).sort((a, b) => a.sc - b.sc)) {
+for (const i of saida.filter(i => serveTop(i) && i.p <= 5000).sort((a, b) => b.nf - a.nf || a.p - b.p)) {
   if ((porCid[i.c] || 0) >= 3) continue; porCid[i.c] = (porCid[i.c] || 0) + 1; top5.push(i); if (top5.length === 5) break;
 }
 top5.forEach((i, k) => { i.top = k + 1; });
 const top3 = {};
 for (const c of CIDADES) {
-  const l = saida.filter(i => i.c === c.id && serveTop(i)).sort((a, b) => a.sc - b.sc).slice(0, 3);
+  const l = saida.filter(i => i.c === c.id && serveTop(i)).sort((a, b) => b.nf - a.nf || a.p - b.p).slice(0, 3);
   top3[c.id] = l.map(i => i.id); l.forEach((i, k) => { i.tc = k + 1; });
 }
 
@@ -349,7 +371,7 @@ for (const c of CIDADES) {
 // Airbnb nao mostra camas nem o texto do ar na busca: abrimos a pagina dos que podem entrar no top.
 const candidatos = new Set(Object.keys(CURADORIA).filter(k => k[0] === 'a').map(k => k.slice(1)));
 saida.filter(i => i.p && (i.p <= 3800 || (i.sg && i.p <= 5000)) && i.o.some(o => o.s === 'a' && (o.r >= 4.6 || !o.a)))
-  .sort((a, b) => a.sc - b.sc)
+  .sort((a, b) => (b.nf || 0) - (a.nf || 0))
   .forEach(i => i.o.filter(o => o.s === 'a').forEach(o => candidatos.add(o.id)));
 fs.writeFileSync(path.join(DIR_DADOS, 'candidatos.json'), JSON.stringify([...candidatos]));
 
@@ -362,17 +384,19 @@ const cidades = CIDADES.map(c => {
   const l = saida.filter(x => x.c === c.id), p = l.filter(x => x.p).map(x => x.p);
   fs.writeFileSync(path.join(DOCS, c.id + '.json'), JSON.stringify(l.map(limpo)));
   return { id: c.id, nome: c.nome, lat: c.lat, lng: c.lng, zoom: c.zoom, n: l.length, min: p.length ? Math.min(...p) : null, med: mediana(p),
-    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, top3: top3[c.id] };
+    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, clima: CLIMA[c.id] || null, achados: l.filter(x => x.ac).length, top3: top3[c.id] };
 });
 const status = lerJSON(path.join(DIR_DADOS, fonte.a.dia || '', 'airbnb_status.json'), {});
 fs.writeFileSync(path.join(DOCS, 'resumo.json'), JSON.stringify({
-  gerado: new Date().toISOString(), viagem: VIAGEM, teto: TETO, fontes: { a: fonte.a.dia, b: fonte.b.dia, o: fonte.o.dia }, airbnbQuando: status.quando || null,
+  gerado: new Date().toISOString(), viagem: VIAGEM, teto: TETO, fontes: { a: fonte.a.dia, b: fonte.b.dia, o: fonte.o.dia }, vencidos: { b: fonte.b.vencido || null, o: fonte.o.vencido || null }, airbnbQuando: status.quando || null,
   cidades, top5: top5.map(limpo),
+  achados: saida.filter(i => i.ac && !i.top).sort((a, b) => b.nf - a.nf || a.p - b.p).slice(0, 24).map(limpo),
 }));
 const antigo = path.join(RAIZ, 'docs', 'data.json'); if (fs.existsSync(antigo)) fs.unlinkSync(antigo);
 const multi = saida.filter(x => new Set(x.o.map(o => o.s)).size > 1).length;
 const fits = saida.reduce((m, i) => (m[i.fit || '?'] = (m[i.fit || '?'] || 0) + 1, m), {});
 console.log(`imoveis ${saida.length}; em mais de um site: ${multi} (foto ${porFoto}, local ${porLocal}); camas ${JSON.stringify(fits)}; candidatos ${candidatos.size}`);
-console.log('top 5:\n  ' + top5.map(i => `${i.c} R$${i.p} ${i.t} ar${i.ar} ${i.fit} noite${i.nn} (${i.nb}b/${i.nc}r) praia${i.pm}m festa${i.km}km ${i.n}`).join('\n  '));
+console.log('top 5:\n  ' + top5.map(i => `${i.nf} [${i.np5}] ${i.c} R$${i.p} ${i.t} ar${i.ar} ${i.fit} (${i.nb}b/${i.nc}r) praia${i.pm}m festa${i.km}km ${i.n}`).join('\n  '));
+console.log('achados:', saida.filter(i => i.ac).length, saida.filter(i => i.ac).sort((a, b) => b.nf - a.nf).slice(0, 12).map(i => `${i.nf} ${i.c} R$${i.p} ${i.t}`).join(' | '));
 console.log('servem pro top:', saida.filter(serveTop).length, '| ate 3500:', saida.filter(i => serveTop(i) && i.p <= ALVO).length, '| ar confirmado:', saida.filter(i => i.ar === 2).length, '| apto ate 3500:', saida.filter(i => i.sg && i.p <= ALVO).length);
 for (const c of cidades) console.log(c.id.padEnd(12), String(c.n).padStart(5), c.min, c.med, 'ate6k', c.ate6);
