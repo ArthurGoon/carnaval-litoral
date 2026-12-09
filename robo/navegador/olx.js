@@ -1,6 +1,7 @@
 // Roda na pagina https://www.olx.com.br/imoveis/temporada/estado-sp?ros=3&o=N (navegador normal).
 // Le os anuncios do payload embutido (self.__next_f). Acumula em localStorage.v2_olx. Nao guarda nome do vendedor.
-(async (pg) => {
+// Uso: await new Function('PG', localStorage.getItem('v2_src'))(1)
+return (async (pg) => {
   await new Promise(r => setTimeout(r, 1500));
   const S=[...document.querySelectorAll('script')].map(s=>s.textContent).filter(t=>t.startsWith('self.__next_f.push([1,')).map(t=>{try{return JSON.parse(t.slice(22,t.lastIndexOf(']')))}catch(e){return ''}}).join('');
   const idx=[]; let p=-1; while((p=S.indexOf('"ads":[',p+1))>=0) idx.push(p);
@@ -13,4 +14,4 @@
     fotos:(a.images||[]).slice(0,5).map(x=>x.originalWebp||x.original), url:a.url, data:a.date, pagina:pg}));
   const all=JSON.parse(localStorage.getItem('v2_olx')||'{}'); for(const o of out) all[o.id]=o; localStorage.setItem('v2_olx',JSON.stringify(all));
   return {pg, n:out.length, total:Object.keys(all).length};
-})(PG)
+})(PG);

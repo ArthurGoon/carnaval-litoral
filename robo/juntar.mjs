@@ -323,7 +323,7 @@ for (const g of Object.values(grupos)) {
   if (fit) im.fit = fit;
   else {
     const ct = g.map(x => x.det && x.det.camasTxt).find(c => c && c.length);
-    if (ct) { const f = camasDoTexto(ct); if (f) { im.fit = f; im.ft = 1; } im.ct = ct.slice(0, 4); }
+    if (ct) { const f = camasDoTexto(ct); if (f) { im.fit = f; im.ft = 1; } const util = ct.filter(t => !/^\d+ camas?$/.test(t) && !/^[^·]+ · [^·]+ · \d+ quartos?/.test(t)); if (util.length) im.ct = util.slice(0, 4); }
   }
   if (det && det.quartos.length) im.qs = det.quartos.map(q => [q.nome, q.camas]);
   if (g.some(x => x.seguro)) im.sg = 1;

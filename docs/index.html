@@ -345,6 +345,8 @@ const SRC_CURTO = { a: 'A', b: 'B', o: 'OLX' };
 const img = (u, w) => !u ? '' : u.includes('muscache.com') ? u + '?im_w=' + w : u.includes('bstatic.com') ? u.replace(/\/(square|max)\d+(x\d+)?\//, w > 600 ? '/max1024x768/' : '/max500/') : u;
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const dataBR = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+// "de hoje", "de ontem", "de 09/12, há 3 dias"
+const idade = d => { if (!d) return ''; const n = Math.round((new Date(new Date().toDateString()) - new Date(d + 'T00:00:00')) / 864e5); return n <= 0 ? 'de hoje' : n === 1 ? 'de ontem' : 'de ' + dataBR(d) + ', há ' + n + ' dias'; };
 const bolas = n => '●'.repeat(n) + '○'.repeat(5 - n);
 const AGITO = ['', 'parado', 'tranquilo', 'médio', 'animado', 'muito animado'];
 const FIT = { otimo: ['otimo', 'Camas ideais'], bom: ['bom', 'Camas ok'], apertado: ['apertado', 'Camas apertadas'], nao: ['nao', 'Faltam camas'] };
@@ -359,7 +361,7 @@ const ICON = {
 
 // ---------- dados ----------
 let D, CID = {}, IM = {}, POR = {}, CARGA = {}, map, markers = [], fixos = [], selId = null;
-const VERSAO = '2026-12-09d';
+const VERSAO = '2026-12-09e';
 const PREF = { '~': 'https://a0.muscache.com/im/pictures/', '^': 'https://cf.bstatic.com/xdata/images/hotel/', '!': 'https://img.olx.com.br/images/' };
 const foto = f => PREF[f[0]] ? PREF[f[0]] + f.slice(1) : f;
 function urlOferta(o) {
@@ -794,7 +796,7 @@ let paginaLista = 30;
 const VOLTA = `<button class="lvolta" id="lVolta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Mapa</button>`;
 function desenharLista() {
   const nf = filtrosAtivos();
-  const fontes = `Airbnb atualiza todo dia às 7h · Booking ${D.fontes.b ? dataBR(D.fontes.b) : 'desatualizado'} · OLX ${D.fontes.o ? dataBR(D.fontes.o) : 'desatualizado'}`;
+  const fontes = `Airbnb atualiza todo dia às 9h · Booking e OLX a cada 2 dias (Booking ${D.fontes.b ? idade(D.fontes.b) : 'desatualizado'}, OLX ${D.fontes.o ? idade(D.fontes.o) : 'desatualizado'})`;
   const rodape = `<p class="upd">${esc(textoAtualizado())} · ${fontes}</p>`;
   if (!st.cidade && !F.salvos) {
     const praias = D.cidades.filter(c => c.n).sort((a, b) => (b.achados || 0) - (a.achados || 0) || (b.servem || 0) - (a.servem || 0));
@@ -869,7 +871,7 @@ function abrir(id, semHistorico) {
     const best = melhor && o === melhor && i.ofertas.filter(x => x.total).length > 1;
     const v = o.total ? brl(o.total) : o.diaria ? brl(o.diaria) + ' no anúncio' : 'Consultar';
     const sub = [o.total ? brl(o.total / D.viagem.adultos) + ' por pessoa' : 'valor costuma ser por dia; pergunte o total', notaTxt(o) !== 'Sem avaliações' ? notaTxt(o) : '', o.extra, o.antes && o.total ? (o.antes > o.total ? 'era ' + brl(o.antes) : 'subiu de ' + brl(o.antes)) : '',
-      D.fontes[o.s] && o.s !== 'a' ? 'preço de ' + dataBR(D.fontes[o.s]) : ''].filter(Boolean).join(' · ');
+      D.fontes[o.s] && o.s !== 'a' ? 'preço ' + idade(D.fontes[o.s]) + (idade(D.fontes[o.s]).includes('há') ? ', confira no site' : '') : ''].filter(Boolean).join(' · ');
     return `<a class="offer${best ? ' best' : ''}" href="${esc(o.url)}" target="_blank" rel="noopener"><span class="lg ${o.s}">${SRC_CURTO[o.s]}</span>
       <span class="tx"><b>${v}${best ? '<span class="tag">mais barato</span>' : ''}</b><span>${esc(SRC[o.s])}${i.ofertas.length > 1 && o.nome && o.nome !== i.nome ? ': “' + esc(o.nome) + '”' : ''} · ${esc(sub)}</span></span><span class="go">Abrir ›</span></a>`;
   }).join('');
@@ -1004,7 +1006,7 @@ function abrirAjuda() {
       <li>Para voltar, use a seta <b>‹</b> ou o voltar do celular. ♥ guarda para comparar depois.</li>
     </ul>
     <h4>De onde vêm os preços</h4>
-    <p>Airbnb: atualizado sozinho todo dia às 7h. O que foi alugado some e o que é novo aparece. Booking e OLX não deixam robôs entrar, então são atualizados à mão de tempos em tempos (a data aparece no preço) e somem depois de 21 dias sem atualização.</p>
+    <p>Airbnb: atualizado sozinho todo dia às 9h. O que foi alugado some e o que é novo aparece. Booking e OLX são relidos a cada 2 dias pelo navegador, então o preço deles pode ter até 2 dias (a data aparece no preço). Se ficarem 21 dias sem atualizar, saem do site.</p>
     <div class="fbtns"><button class="ok" id="aOk">Entendi</button></div></div>`;
   const fechar = () => fecharAjuda();
   $('#aX').onclick = fechar; $('#aOk').onclick = fechar;
