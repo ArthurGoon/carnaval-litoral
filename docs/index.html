@@ -531,7 +531,7 @@ function abrir(id, semHistorico) {
       ${i.nota ? `<div class="note"><b>Conferido por nós</b>${esc(i.nota)}</div>` : ''}
       <div class="cmp"><h3>${i.ofertas.length > 1 ? 'Preço em cada site' : 'Onde reservar'}</h3>${ofs}</div>
       ${temOlx ? '<div class="warn">OLX: combine pelo chat, peça fotos atuais e contrato. Nunca pague sinal por Pix a desconhecido sem ver o imóvel.</div>' : ''}
-      ${!i.ofertas.some(o => o.s === 'o') ? '<div class="warn">Ar-condicionado: o filtro garante ar no imóvel, mas não em todos os quartos. Confirme no anúncio antes de reservar.</div>' : ''}
+      ${!i.nota && !i.ofertas.some(o => o.s === 'o') ? '<div class="warn">Ar-condicionado: o filtro garante ar no imóvel, mas não em todos os quartos. Confirme no anúncio antes de reservar.</div>' : ''}
       <div><h3>Onde fica</h3><div class="minimap" id="dmap"></div>${i.aprox ? '<p class="pp" style="margin:6px 0 0">Localização aproximada: a OLX só informa o bairro.</p>' : i.ofertas.every(o => o.s === 'a') ? '<p class="pp" style="margin:6px 0 0">O Airbnb mostra a região, não o endereço exato.</p>' : ''}</div>
     </div>`;
   $('#det').classList.remove('hide');
