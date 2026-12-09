@@ -57,8 +57,8 @@ const SAO_SEBASTIAO = [['juque', 'juquehy'], ['barra do una', 'juquehy'], ['barr
 
 // ---------- 3. camas: cabe a familia? ----------
 // O que eles querem: 2 quartos com cama de casal (pais; Arthur e Carol) e as outras 2 pessoas em camas de solteiro.
-//   otimo: 2 quartos de casal + 2 ou mais camas de solteiro em outro quarto
-//   bom:   2 quartos de casal + as outras 2 pessoas em cama de verdade (outra de casal, solteiro no quarto do casal ou beliche)
+//   otimo: 2 quartos de casal + outro quarto com cama de casal ou 2 de solteiro (as duas meninas juntas ou separadas)
+//   bom:   2 quartos de casal + as outras 2 em beliche, solteiro no quarto de um casal, sofa-cama ou colchoes
 function contarCamas(txt) {
   const c = { casal: 0, solteiro: 0, beliche: 0, sofa: 0, colchao: 0 };
   for (const parte of (txt || '').split(',')) {
@@ -82,13 +82,28 @@ function avaliarCamas(quartos) {
   if (comCasal.length >= 2) {
     const usados = new Set([comCasal[0][1], comCasal[1][1]]);
     const outros = dorm.filter((_, i) => !usados.has(i));
-    if (outros.reduce((s, q) => s + q.solteiro, 0) >= 2) return 'otimo';
-    const resto = outros.reduce((s, q) => s + q.casal * 2 + q.solteiro + q.beliche * 2, 0) + comCasal[0][0].solteiro + comCasal[1][0].solteiro;
-    if (resto >= 2) return 'bom';
+    if (outros.reduce((s, q) => s + q.solteiro, 0) >= 2 || outros.some(q => q.casal > 0)) return 'otimo';
+    const resto = outros.reduce((s, q) => s + q.solteiro + q.beliche * 2, 0) + comCasal[0][0].solteiro + comCasal[1][0].solteiro;
+    const extrasB = quartos.map(q => contarCamas(q.camas)).reduce((s, q) => s + q.sofa * 2 + q.colchao, 0);
+    if (resto + extrasB >= 2) return 'bom';
   }
   const extras = quartos.map(q => contarCamas(q.camas)).reduce((s, q) => s + q.sofa + q.colchao, 0);
   if (total >= 6 || total + extras >= 6) return 'apertado';
   return 'nao';
+}
+
+// camas pela descricao, quando a pagina nao lista por quarto. Conservador: usa o maior numero citado de cada tipo.
+const NUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5 };
+function camasDoTexto(trechos) {
+  if (!trechos || !trechos.length) return null;
+  const t = trechos.map(norm).join(' . ');
+  const maior = re => { let m = 0; for (const x of t.matchAll(re)) m = Math.max(m, +(NUM[x[1]] || x[1])); return m; };
+  const casal = maior(/\b(\d|uma|um|duas|dois|tres|quatro|cinco) (?:camas? )?(?:de )?(?:casal|queen|king|box casal)/g);
+  const solteiro = maior(/\b(\d|uma|um|duas|dois|tres|quatro|cinco) (?:camas? )?(?:de )?solteiro/g);
+  const sofa = /sofa ?camas?|bicama/.test(t), beliche = /beliche|treliche/.test(t);
+  if (casal >= 3 || (casal >= 2 && solteiro >= 2)) return 'otimo';
+  if (casal >= 2 && (sofa || beliche || solteiro >= 1)) return 'bom';
+  return null;
 }
 
 // ar em todos os quartos, a partir dos trechos da descricao que falam de ar
@@ -145,7 +160,7 @@ for (const l of fonte.a.linhas) {
   imoveis.push({ k: 'a' + l.id, s: 'a', c, lat: l.lat, lng: l.lng, aprox: 0, bairro: l.bairro, nome: l.nome, tipo: l.tipo, quartos: l.quartos, camas: l.camas,
     nota: l.nota, aval: l.aval, total: l.total, fotos: l.fotos || [], extra: l.preferido ? 'Preferido dos hóspedes' : '',
     seguro: SEGURO(l.tipo) || (l.tipo === 'Condomínio'), ar: det ? arNosQuartos(det) : null,
-    det: det ? { quartos: det.quartos || [], sem: det.semSecao, beiraMar: det.beiraMar, novo: det.novo } : null });
+    det: det ? { quartos: det.quartos || [], sem: det.semSecao, beiraMar: det.beiraMar, novo: det.novo, camasTxt: det.camasTrechos } : null });
 }
 for (const l of fonte.b.linhas) {
   const c = cidadePorLocal(l.lat, l.lng); if (!c || !l.total || l.total > TETO * 1.15) continue;
@@ -306,6 +321,10 @@ for (const g of Object.values(grupos)) {
   const melhor = ofertas.find(o => o.p); if (melhor) im.p = melhor.p;
   if (local.aprox) im.ap = local.aprox;
   if (fit) im.fit = fit;
+  else {
+    const ct = g.map(x => x.det && x.det.camasTxt).find(c => c && c.length);
+    if (ct) { const f = camasDoTexto(ct); if (f) { im.fit = f; im.ft = 1; } im.ct = ct.slice(0, 4); }
+  }
   if (det && det.quartos.length) im.qs = det.quartos.map(q => [q.nome, q.camas]);
   if (g.some(x => x.seguro)) im.sg = 1;
   // ar: 2 = anuncio diz que tem em todos os quartos; 1 = tem ar no imovel; -1 = anuncio diz que nao e em todos
@@ -360,9 +379,12 @@ function requisitos(i) {
   const falta = [], nao = [];
   if (i.fit === 'apertado' || i.fit === 'nao') nao.push('camas'); else if (!i.fit) falta.push('camas');
   if (i.ar === -1) nao.push('ar'); else if (i.ar !== 2) falta.push('ar');
-  if (i.pm == null) falta.push('praia'); else if (i.pm > 1000) nao.push('praia');
-  if (i.np5 && i.np5[1] < 10) nao.push('noite');
-  if (!i._boa) (i.o.some(o => o.a >= 5) ? nao : falta).push('nota');
+  if (i.pm == null) falta.push('praia'); else if (i.pm > 1200) nao.push('praia');
+  // noite pesa na ordem; so reprova quem fica longe da festa e sem nada por perto
+  if (i.km != null && i.km > 4 && (i.nb || 0) + (i.nc || 0) < 3) nao.push('noite');
+  const avaliado = i.o.filter(o => o.a >= 5);
+  if (!avaliado.length) falta.push('nota');
+  else if (!avaliado.some(o => o.s === 'b' ? o.r >= 8 : o.r >= 4.6)) nao.push('nota');
   if (!i.sg) nao.push('apartamento');
   return { falta, nao };
 }
@@ -378,14 +400,15 @@ for (const i of saida) {
   i.pe = Math.round(i.p * (1.10 - 0.20 * q) * (1 + 0.06 * r.falta.length));
 }
 const ordemPreco = (a, b) => (a.tr === 3) - (b.tr === 3) || a.pe - b.pe;
-// achado: cumpre tudo e cabe no bolso
-for (const i of saida) if (i.tr === 1 && i.p <= 3800) i.ac = 1;
+// achado: nao falha em nada e cabe no bolso (ate o valor do Rio)
+for (const i of saida) if (i.tr <= 2 && i.p <= ALVO) i.ac = 1;
 const cumpre = saida.filter(i => i.tr === 1).sort(ordemPreco);
-const top5 = cumpre.slice(0, 5);
+const servem = saida.filter(i => i.tr <= 2).sort(ordemPreco);
+const top5 = servem.slice(0, 5);
 top5.forEach((i, k) => { i.top = k + 1; });
 const top3 = {};
 for (const c of CIDADES) {
-  const l = cumpre.filter(i => i.c === c.id).slice(0, 3);
+  const l = servem.filter(i => i.c === c.id).slice(0, 3);
   top3[c.id] = l.map(i => i.id); l.forEach((i, k) => { i.tc = k + 1; });
 }
 const serveTop = i => i.tr === 1;
@@ -393,7 +416,7 @@ const serveTop = i => i.tr === 1;
 // ---------- 10. candidatos para o detalhes.mjs ----------
 // Airbnb nao mostra camas nem o texto do ar na busca: abrimos a pagina dos que podem entrar no top.
 const candidatos = new Set(Object.keys(CURADORIA).filter(k => k[0] === 'a').map(k => k.slice(1)));
-saida.filter(i => i.p && (i.p <= 3800 || (i.sg && i.p <= 5000)) && i.o.some(o => o.s === 'a' && (o.r >= 4.6 || !o.a)))
+saida.filter(i => i.p && (i.p <= 4500 || (i.sg && i.p <= 5500)) && i.o.some(o => o.s === 'a'))
   .sort((a, b) => a.p - b.p)
   .forEach(i => i.o.filter(o => o.s === 'a').forEach(o => candidatos.add(o.id)));
 fs.writeFileSync(path.join(DIR_DADOS, 'candidatos.json'), JSON.stringify([...candidatos]));
@@ -407,21 +430,21 @@ const cidades = CIDADES.map(c => {
   const l = saida.filter(x => x.c === c.id), p = l.filter(x => x.p).map(x => x.p);
   fs.writeFileSync(path.join(DOCS, c.id + '.json'), JSON.stringify(l.map(limpo)));
   return { id: c.id, nome: c.nome, lat: c.lat, lng: c.lng, zoom: c.zoom, n: l.length, min: p.length ? Math.min(...p) : null, med: mediana(p),
-    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, clima: CLIMA[c.id] || null, achados: l.filter(x => x.ac).length, cumprem: l.filter(x => x.tr === 1).length, top3: top3[c.id] };
+    ate6: p.filter(v => v <= 6000).length, ate35: l.filter(x => x.p && x.p <= ALVO && x.sg).length, carnaval: CARNAVAL[c.id] || null, clima: CLIMA[c.id] || null, achados: l.filter(x => x.ac).length, cumprem: l.filter(x => x.tr === 1).length, servem: l.filter(x => x.tr <= 2).length, top3: top3[c.id] };
 });
 const status = lerJSON(path.join(DIR_DADOS, fonte.a.dia || '', 'airbnb_status.json'), {});
 fs.writeFileSync(path.join(DOCS, 'resumo.json'), JSON.stringify({
   gerado: new Date().toISOString(), viagem: VIAGEM, teto: TETO, fontes: { a: fonte.a.dia, b: fonte.b.dia, o: fonte.o.dia }, vencidos: { b: fonte.b.vencido || null, o: fonte.o.vencido || null }, airbnbQuando: status.quando || null,
   cidades, top5: top5.map(limpo),
-  achados: cumpre.slice(5, 29).map(limpo),
-  confirmar: saida.filter(i => i.tr === 2 && i.p <= 3800 && !(i.fl || []).includes('nota')).sort(ordemPreco).slice(0, 16).map(limpo),
+  achados: servem.slice(5, 35).filter(i => i.p <= 4500).map(limpo),
+  confirmar: [],
   versao: VERSAO_SITE,
 }));
 const antigo = path.join(RAIZ, 'docs', 'data.json'); if (fs.existsSync(antigo)) fs.unlinkSync(antigo);
 const multi = saida.filter(x => new Set(x.o.map(o => o.s)).size > 1).length;
 const fits = saida.reduce((m, i) => (m[i.fit || '?'] = (m[i.fit || '?'] || 0) + 1, m), {});
 console.log(`imoveis ${saida.length}; em mais de um site: ${multi} (foto ${porFoto}, local ${porLocal}); camas ${JSON.stringify(fits)}; candidatos ${candidatos.size}`);
-console.log('cumprem tudo:', cumpre.length, '| falta confirmar:', saida.filter(i => i.tr === 2).length, '| ate 3500 cumprem:', cumpre.filter(i => i.p <= ALVO).length);
+console.log('achados ate 3500:', saida.filter(i => i.ac).length, '| servem:', servem.length, '| cumprem tudo:', cumpre.length, '| falta confirmar:', saida.filter(i => i.tr === 2).length, '| ate 3500 cumprem:', cumpre.filter(i => i.p <= ALVO).length);
 console.log('top 5:\n  ' + top5.map(i => `pe${i.pe} ${i.nf} [${i.np5}] ${i.c} R$${i.p} ${i.t} ar${i.ar} ${i.fit} (${i.nb}b/${i.nc}r) praia${i.pm}m festa${i.km}km ${i.n}`).join('\n  '));
 console.log('achados:', saida.filter(i => i.ac).length, saida.filter(i => i.ac).sort((a, b) => b.nf - a.nf).slice(0, 12).map(i => `${i.nf} ${i.c} R$${i.p} ${i.t}`).join(' | '));
 console.log('servem pro top:', saida.filter(serveTop).length, '| ate 3500:', saida.filter(i => serveTop(i) && i.p <= ALVO).length, '| ar confirmado:', saida.filter(i => i.ar === 2).length, '| apto ate 3500:', saida.filter(i => i.sg && i.p <= ALVO).length);
