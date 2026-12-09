@@ -13,7 +13,7 @@ const ARQ = path.join(DIR_DADOS, 'detalhes.json');
 const ARQ_FILA = path.join(DIR_DADOS, 'candidatos.json'); // escrito pelo juntar.mjs
 const det = (() => { try { return JSON.parse(fs.readFileSync(ARQ)); } catch { return {}; } })();
 const fila = (() => { try { return JSON.parse(fs.readFileSync(ARQ_FILA)); } catch { return []; } })();
-const velho = d => !d || (Date.now() - new Date(d.quando).getTime()) > 30 * 864e5;
+const velho = d => !d || !d.arTrechos || (Date.now() - new Date(d.quando).getTime()) > 30 * 864e5;
 const faltam = fila.filter(id => velho(det[id])).slice(0, MAX);
 console.log('candidatos', fila.length, '| sem detalhe', faltam.length);
 if (!faltam.length) process.exit(0);
@@ -35,10 +35,11 @@ function ler() {
   // descricao completa fica no JSON da pagina
   let fonte = txt;
   try { fonte += ' ' + document.getElementById('data-deferred-state-0').textContent.replace(/\\n/g, ' '); } catch {}
-  const re = /[^.!\n"]{0,60}(ar[- ]?condicionado|ar[- ]?cond\.?|split)[^.!\n"]{0,80}/gi;
+  const re = /[^.!\n"]{0,60}(ar[- ]?condicionado|ar[- ]?cond\.?|split|climatizad[oa]s?)[^.!\n"]{0,80}/gi;
   const trechos = [...fonte.matchAll(re)].map(m => m[0].trim());
   const forte = /((\d|tr[eê]s|quatro|todos os|todas as|cada|nos|os)\s*(\d\s*)?(quartos|dormit[oó]rios|su[ií]tes)\s*(s[aã]o\s*)?(com|possuem|t[eê]m|tem|climatizad)[^.]{0,20}(ar|split))|((ar[- ]?condicionado|ar[- ]?cond\.?|splits?)\s*(\([^)]*\)\s*)?(em|nos|para)\s*(todos|todas|cada|os\s*\d|os\s*tr[eê]s|\d|tr[eê]s)\s*(os\s*)?(\d\s*)?(quartos|dormit[oó]rios|su[ií]tes|c[oô]modos))|quartos\s*(todos\s*)?climatizados/i;
   const todos = trechos.find(t => forte.test(t));
+  out.arTrechos = [...new Set(trechos.map(t => t.slice(0, 200)))].slice(0, 10);
   if (todos) { out.arTodos = true; out.arTrecho = todos.slice(0, 160); }
   else { const q = trechos.find(t => /(quarto|dormit|su[ií]te)/i.test(t)); if (q) out.arTrecho = q.slice(0, 160); }
   return out;

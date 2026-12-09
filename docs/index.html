@@ -78,6 +78,7 @@ img{display:block}
 .tools .count{flex:1;min-width:0;background:var(--card);border-radius:999px;box-shadow:var(--sh2);height:36px;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{height:36px;padding:0 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;box-shadow:var(--sh2);flex:none}
 .pill.light{background:var(--card);color:var(--ink)}
+.pill.light[aria-pressed="true"]{background:var(--ink);color:#fff}
 .pill svg{width:16px;height:16px}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
 .seg2{display:inline-flex;background:var(--card);border-radius:999px;box-shadow:var(--sh2);padding:3px;gap:2px}
@@ -304,7 +305,7 @@ function urlOferta(o) {
 }
 function conv(r) {
   return { id: r.id, c: r.c, lat: r.lat, lng: r.lng, aprox: r.ap || 0, nome: r.n, tipo: r.t, bairro: r.b, quartos: r.q, camas: r.cm,
-    fotos: (r.f || []).map(foto), preco: r.p || null, km: r.km, fit: r.fit || null, qs: r.qs || null, ar: !!r.ar, arTxt: r.at || '', beira: !!r.bm, arOlx: !!r.ao,
+    fotos: (r.f || []).map(foto), preco: r.p || null, km: r.km, fit: r.fit || null, qs: r.qs || null, ar: r.ar === 2, arNao: r.ar === -1, apto: !!r.sg, praiaM: r.pm ?? null, bares: r.nb ?? null, rest: r.nc || 0, pracas: r.np || 0, arTxt: r.at || '', beira: !!r.bm, arOlx: !!r.ao,
     nota: r.nt || '', sc: r.sc || null, top: r.top || 0, tc: r.tc || 0,
     ofertas: r.o.map(o => ({ s: o.s, id: o.id, nome: o.n || '', total: o.p || null, diaria: o.d || null, nota: o.r ?? null, aval: o.a || 0, extra: o.x || '', antes: o.an || null, url: urlOferta(o) })) };
 }
@@ -315,7 +316,7 @@ function carregar(c) {
 const carregarTudo = () => Promise.all(D.cidades.filter(c => c.n).map(c => carregar(c.id)));
 
 // ---------- estado ----------
-const F = { ordem: 'reco', max: 0, nota: false, camas: false, perto: 0, fontes: { a: true, b: true, o: true }, salvos: false };
+const F = { ordem: 'reco', max: 0, nota: false, camas: false, perto: 0, apto: false, arOk: false, fontes: { a: true, b: true, o: true }, salvos: false };
 const st = { cidade: null, lista: false, aba: 'top' };
 let salvos = new Set();
 try { salvos = new Set(JSON.parse(localStorage.getItem('litoral-salvos-v2') || '[]')); } catch {}
@@ -335,19 +336,22 @@ function filtrar(base) {
   if (F.nota) r = r.filter(notaBoa);
   if (F.camas) r = r.filter(i => i.fit === 'otimo' || i.fit === 'bom');
   if (F.perto) r = r.filter(i => i.km != null && i.km <= F.perto);
+  if (F.apto) r = r.filter(i => i.apto);
+  if (F.arOk) r = r.filter(i => i.ar);
   const X = 9e9;
   const ord = {
     reco: (x, y) => (x.tc || 99) - (y.tc || 99) || (x.sc || X) - (y.sc || X) || (x.preco || X) - (y.preco || X),
     preco: (x, y) => (x.preco || X) - (y.preco || X),
     nota: (x, y) => { const a = melhorNota(x), b = melhorNota(y); return (b ? (b.s === 'b' ? b.nota / 2 : b.nota) : 0) - (a ? (a.s === 'b' ? a.nota / 2 : a.nota) : 0); },
     perto: (x, y) => (x.km ?? X) - (y.km ?? X),
+    praia: (x, y) => (x.praiaM ?? X) - (y.praiaM ?? X),
     queda: (x, y) => queda(y) - queda(x),
   }[F.ordem];
   return r.sort(ord);
 }
 const baseAtual = () => F.salvos ? Object.values(POR).flat() : st.cidade ? (POR[st.cidade] || []) : [];
 const atuais = () => filtrar(baseAtual());
-const filtrosAtivos = () => (F.max ? 1 : 0) + (F.nota ? 1 : 0) + (F.camas ? 1 : 0) + (F.perto ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'reco' ? 1 : 0);
+const filtrosAtivos = () => (F.max ? 1 : 0) + (F.nota ? 1 : 0) + (F.camas ? 1 : 0) + (F.perto ? 1 : 0) + (F.apto ? 1 : 0) + (F.arOk ? 1 : 0) + (Object.values(F.fontes).filter(Boolean).length < 3 ? 1 : 0) + (F.ordem !== 'reco' ? 1 : 0);
 
 // ---------- mapa ----------
 function iniciarMapa() {
@@ -511,12 +515,16 @@ function textoAtualizado() {
 }
 function porques(i) {
   const r = [];
+  if (i.preco && i.preco <= 3500) r.push(['g', 'até R$ 3.500']);
   if (i.fit === 'otimo') r.push(['g', 'camas certas para 6']);
   else if (i.fit === 'bom') r.push(['g', '2 camas de casal']);
   const p = pontoCarnaval(i);
   if (i.km != null) r.push(['p', km(i.km) + ' do carnaval']);
   const n = melhorNota(i); if (n) r.push(['', notaTxt(n)]);
+  if (i.apto) r.push(['g', 'apartamento']);
   if (i.ar) r.push(['g', 'ar em todos os quartos']);
+  if (i.praiaM != null && i.praiaM <= 600) r.push(['g', i.praiaM + ' m da praia']);
+  if ((i.bares || 0) + i.rest >= 5) r.push(['g', ((i.bares || 0) + i.rest) + ' bares e restaurantes a pé']);
   if (i.beira) r.push(['', 'beira-mar']);
   return r;
 }
@@ -564,7 +572,7 @@ function miniCard(i) {
     <div class="ph" style="background-image:url('${esc(img(i.fotos[0], 320))}')"><button class="heart" data-h="${i.id}" aria-pressed="${salvos.has(i.id)}" aria-label="Salvar">${ICON.heart}</button></div>
     <div class="bd"><div class="srcs">${i.tc ? `<span class="medal">${i.tc}º da praia</span>` : ''}${fs.map(s => `<span class="sd ${s}">${SRC_CURTO[s]}</span>`).join('')}${fitTxt(i)}${q ? `<span class="drop">↓ ${mil(q)}</span>` : ''}</div>
     <div class="ttl">${esc(i.nome)}</div>
-    <div class="meta">${esc([i.km != null ? km(i.km) + ' do carnaval' : '', i.quartos ? i.quartos + ' quartos' : '', notaTxt(melhorNota(i))].filter(Boolean).join(' · '))}</div>
+    <div class="meta">${esc([i.apto ? 'Apto' : '', i.km != null ? km(i.km) + ' do carnaval' : '', i.praiaM != null ? (i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)) + ' da praia' : '', notaTxt(melhorNota(i))].filter(Boolean).join(' · '))}</div>
     <div class="pr">${preco}</div></div></div>`;
 }
 function cardInfoCidade(c) {
@@ -576,11 +584,13 @@ function rodapeCidade() {
   if (!POR[st.cidade]) { $('#sheetInner').innerHTML = '<div class="hint load">Carregando as casas…</div>'; ajustarAltura(); return; }
   const lista = atuais(), nf = filtrosAtivos();
   $('#sheetInner').innerHTML = `<div class="tools">
-      <div class="count">${lista.length} de ${POR[st.cidade].length} opções</div>
+      <div class="count">${lista.length} opções</div>
+      <button class="pill light" id="b35" aria-pressed="${F.max === 3500}" title="Só até R$ 3.500">≤ 3,5 mil</button>
       <button class="pill light" id="bFilt">${ICON.filt} Filtros${nf ? '<span class="dot"></span>' : ''}</button>
       <button class="pill lbtn" id="bLista">${ICON.list} Lista</button></div>
     ${lista.length ? `<div class="rail" id="rail">${cardInfoCidade(c)}${lista.slice(0, 60).map(miniCard).join('')}</div>` : `<div class="hint">Nenhuma opção com esses filtros. <button class="pill light" id="bLimpa" style="display:inline-flex;margin-top:8px">Limpar filtros</button></div>`}`;
   $('#bFilt').onclick = abrirFiltros;
+  $('#b35').onclick = () => { F.max = F.max === 3500 ? 0 : 3500; atualizar(); };
   $('#bLista').onclick = () => mostrarLista(true);
   const bl = $('#bLimpa'); if (bl) bl.onclick = limparFiltros;
   const bi = $('#bInfo'); if (bi) bi.onclick = () => mostrarLista(true);
@@ -658,7 +668,7 @@ function desenharLista() {
   const rodape = `<p class="upd">${esc(textoAtualizado())} · Airbnb atualiza todo dia às 7h · Booking ${dataBR(D.fontes.b)} · OLX ${dataBR(D.fontes.o)}</p>`;
   if (!st.cidade && !F.salvos) {
     const praias = D.cidades.filter(c => c.n);
-    $('#list').innerHTML = `<div class="lhead"><h2>Top 5 de hoje</h2><p>Melhor custo-benefício para a família: camas certas (2 quartos de casal + 1 quarto para 2), nota alta e até 3 km do carnaval.</p></div>
+    $('#list').innerHTML = `<div class="lhead"><h2>Top 5 de hoje</h2><p>Só apartamentos com nota alta, 2 quartos de casal, ar, praia a até 1 km e bares ou carnaval a pé. Os até R$ 3.500 (o valor do Rio) vêm primeiro; depois contam ar confirmado em todos os quartos, camas, vida noturna e praia.</p></div>
       <div class="cards">${D.top5.map(cardGrande).join('')}</div>
       <div class="lsec">Praias e carnaval<small>Com base na programação de 2026; a de 2027 sai em janeiro.</small></div>
       <div class="cards">${praias.map(c => `<div class="card" style="padding:4px 0">${cardPraia(c).replace('class="ccard"', 'class="ccard" style="width:100%;box-shadow:none"')}</div>`).join('')}</div>${rodape}
@@ -674,13 +684,16 @@ function desenharLista() {
   $('#list').innerHTML = `<div class="lhead"><h2>${c ? esc(c.nome) : 'Salvos'}</h2>
     <p>${lista.length} opções${c && c.min ? ` · desde ${brl(c.min)} · típico ${brl(c.med)}` : ''}</p>
     <div class="chips"><button class="chip" id="lFilt">${ICON.filt.replace('<svg', '<svg width="16" height="16"')} Filtros${nf ? ' (' + nf + ')' : ''}</button>
-      ${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['nota', 'Melhor nota'], ['queda', 'Baixou']].map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}
+      <button class="chip" id="l35" aria-pressed="${F.max === 3500}">Até R$ 3.500</button><button class="chip" id="lApto" aria-pressed="${F.apto}">Só apartamento</button>
+      ${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['praia', 'Perto da praia'], ['nota', 'Melhor nota'], ['queda', 'Baixou']].map(([k, t]) => `<button class="chip" data-o="${k}" aria-pressed="${F.ordem === k}">${t}</button>`).join('')}
       ${c ? `<button class="chip" id="lSal" aria-pressed="${F.salvos}">♥ Salvos</button>` : ''}</div></div>
     ${c && c.carnaval ? `<div class="cinfo"><b>🎉 Carnaval ${AGITO[c.carnaval.agito]} · passeio ${bolas(c.carnaval.passeio)}</b><br>${esc(c.carnaval.resumo)}${c.carnaval.aviso ? '<br><b>Atenção:</b> ' + esc(c.carnaval.aviso) : ''} <a href="${esc(c.carnaval.fonte)}" target="_blank" rel="noopener">Fonte</a></div>` : ''}
     <div class="cards">${lista.slice(0, paginaLista).map(cardGrande).join('') || `<div class="empty">Nenhuma opção com esses filtros.<br><button class="pill" id="lLimpa" style="display:inline-flex;margin-top:12px">Limpar filtros</button></div>`}</div>
     ${lista.length > paginaLista ? `<div style="text-align:center;padding:8px"><button class="pill light" id="lMais" style="display:inline-flex">Mostrar mais ${Math.min(30, lista.length - paginaLista)}</button></div>` : ''}
     ${rodape}<div class="fab"><button class="pill" id="lMapa">${ICON.map} Mapa</button></div>`;
   $('#lFilt').onclick = abrirFiltros;
+  $('#l35').onclick = () => { F.max = F.max === 3500 ? 0 : 3500; atualizar(); };
+  $('#lApto').onclick = () => { F.apto = !F.apto; atualizar(); };
   const ls = $('#lSal'); if (ls) ls.onclick = () => { F.salvos = !F.salvos; atualizar(); };
   $('#list').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.ordem = b.dataset.o; atualizar(); });
   $('#lMapa').onclick = () => mostrarLista(false);
@@ -708,13 +721,15 @@ function abrir(id, semHistorico) {
   }).join('');
   const fit = FIT[i.fit];
   const camasBox = i.qs ? `<div><h3>Camas ${fit ? `<span class="fit ${fit[0]}" style="vertical-align:2px">${fit[1]}</span>` : ''}</h3><div class="rooms">${i.qs.map(([q, cm]) => `<div class="room"><span>${esc(q)}</span><span>${esc(cm)}</span></div>`).join('')}</div>
-      <p class="pp" style="margin:6px 0 0">${i.fit === 'otimo' ? 'Serve do jeito que vocês querem: 2 quartos com cama de casal e mais um quarto com cama para 2 pessoas.' : i.fit === 'bom' ? 'Tem os 2 quartos de casal; as outras 2 pessoas ficam em camas extras.' : i.fit === 'apertado' ? 'Para 6, alguém dorme em beliche, sofá ou colchão.' : i.fit === 'nao' ? 'Não tem cama de verdade para as 6 pessoas.' : ''}</p></div>`
+      <p class="pp" style="margin:6px 0 0">${i.fit === 'otimo' ? 'Serve do jeito que vocês querem: 2 quartos com cama de casal e mais 2 camas de solteiro em outro quarto.' : i.fit === 'bom' ? 'Tem os 2 quartos de casal, e as outras 2 pessoas têm cama de verdade (outra de casal, beliche ou solteiro no quarto de um casal).' : i.fit === 'apertado' ? 'Para 6, alguém dorme em beliche, sofá ou colchão.' : i.fit === 'nao' ? 'Não tem cama de verdade para as 6 pessoas.' : ''}</p></div>`
     : `<div class="box warn">O site não mostra as camas de cada quarto. Pergunte ao anfitrião: o ideal são 2 quartos com cama de casal e 1 com 2 camas de solteiro.</div>`;
   const arBox = i.ar ? `<div class="box ok">❄ O anúncio diz que tem ar em todos os quartos.${i.arTxt ? `<q>“${esc(i.arTxt)}”</q>` : ''}</div>`
+    : i.arNao ? `<div class="box warn">❄ O anúncio indica que nem todos os quartos têm ar.${i.arTxt ? `<q>“${esc(i.arTxt)}”</q>` : ''}</div>`
     : i.arTxt ? `<div class="box warn">❄ Ar-condicionado: confirme se é em todos os quartos.<q>“${esc(i.arTxt)}”</q></div>`
     : i.ofertas.some(o => o.s === 'o') ? '' : `<div class="box warn">❄ Tem ar-condicionado, mas o anúncio não diz se é em todos os quartos. Pergunte antes de reservar.</div>`;
   const p = pontoCarnaval(i);
-  const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}</div>` : '';
+  const viz = i.aprox || i.bares == null ? '' : `<br>A até 500 m, pelo OpenStreetMap: <b>${i.bares} ${i.bares === 1 ? 'bar' : 'bares'}</b>, ${i.rest} restaurantes, lanchonetes e sorveterias${i.pracas ? ', ' + i.pracas + (i.pracas === 1 ? ' praça' : ' praças') : ''}.`;
+  const festa = cv ? `<div class="box party"><b>🎉 ${i.km != null ? km(i.km) + ' até ' + esc(p ? p.nome : 'a festa') : 'Carnaval'}</b> · ${esc(c.nome)}: carnaval ${AGITO[cv.agito]}, passeio ${bolas(cv.passeio)}<br>${esc(cv.resumo)}${cv.aviso ? '<br><b>Atenção:</b> ' + esc(cv.aviso) : ''}${viz}</div>` : '';
   const porque = i.top || i.tc ? `<div class="topbox"><b>${i.top ? i.top + 'º no top 5 de hoje' : i.tc + 'º em ' + esc(c.nome)}</b><div class="why">${porques(i).map(([cl, t]) => `<span class="${cl}">${esc(t)}</span>`).join('')}</div></div>` : '';
   $('#det').innerHTML = `<div class="gwrap"><div class="gal" id="dgal">${fotos.map(f => f ? `<img src="${esc(img(f, 960))}" alt="" decoding="async">` : '<div style="width:100%"></div>').join('')}</div>
       ${fotos.length > 1 ? `<span class="gcount" id="dcount">1 / ${fotos.length}</span>` : ''}
@@ -723,7 +738,7 @@ function abrir(id, semHistorico) {
     <div class="in">
       <div><h2>${esc(i.nome)}</h2><div class="meta">${esc([i.tipo, i.bairro && norm(i.bairro) !== norm(c.nome) ? i.bairro : '', c.nome].filter(Boolean).join(' · '))}</div></div>
       ${porque}
-      <div class="facts">${i.quartos ? `<div class="fact"><b>${i.quartos}</b>quartos</div>` : ''}${i.camas ? `<div class="fact"><b>${esc(String(i.camas).replace(/^acomoda /, ''))}</b>${/^acomoda/.test(i.camas) ? 'pessoas' : 'no total'}</div>` : ''}${i.km != null ? `<div class="fact"><b>${km(i.km)}</b>do carnaval</div>` : ''}<div class="fact"><b>${i.ofertas.length}</b>${i.ofertas.length > 1 ? 'sites' : 'site'}</div></div>
+      <div class="facts">${i.quartos ? `<div class="fact"><b>${i.quartos}</b>quartos</div>` : ''}${i.camas ? `<div class="fact"><b>${esc(String(i.camas).replace(/^acomoda /, ''))}</b>${/^acomoda/.test(i.camas) ? 'pessoas' : 'no total'}</div>` : ''}${i.km != null ? `<div class="fact"><b>${km(i.km)}</b>do carnaval</div>` : ''}${i.praiaM != null ? `<div class="fact"><b>${i.praiaM < 1000 ? i.praiaM + ' m' : km(i.praiaM / 1000)}</b>da praia</div>` : ''}<div class="fact"><b>${i.ofertas.length}</b>${i.ofertas.length > 1 ? 'sites' : 'site'}</div></div>
       ${i.nota ? `<div class="note"><b>Conferido por nós</b>${esc(i.nota)}</div>` : ''}
       <div><h3>${i.ofertas.length > 1 ? 'Preço em cada site' : 'Onde reservar'}</h3>${ofs}</div>
       ${camasBox}${arBox}${festa}
@@ -773,25 +788,29 @@ function abrirFiltros() {
   const tmp = JSON.parse(JSON.stringify(F));
   $('#filtros').innerHTML = `<div class="fsheet" role="dialog" aria-modal="true" aria-label="Filtros"><div class="grab"></div><h3>Filtros</h3>
     <div class="fgroup"><label class="t" for="fMax">Preço máximo pelas 7 noites</label><div class="rv" id="fMaxV"></div>
-      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(F.max || hi, hi)}"><div class="pp" id="fMaxP"></div></div>
+      <input type="range" id="fMax" min="${lo}" max="${hi}" step="250" value="${Math.min(F.max || hi, hi)}"><div class="pp" id="fMaxP"></div>
+      <div class="seg" style="margin-top:8px"><button id="f35" type="button">Até R$ 3.500 (o valor do Rio)</button></div></div>
+    <div class="fgroup"><label class="t">Tipo</label><div class="seg"><button data-k="apto" data-v="0">Qualquer</button><button data-k="apto" data-v="1">Só apartamento</button></div></div>
+    <div class="fgroup"><label class="t">Ar-condicionado</label><div class="seg"><button data-k="arOk" data-v="0">Qualquer</button><button data-k="arOk" data-v="1">Confirmado em todos os quartos</button></div></div>
     <div class="fgroup"><label class="t">Camas</label><div class="seg"><button data-k="camas" data-v="0">Qualquer</button><button data-k="camas" data-v="1">2 casais + camas para os outros 2</button></div></div>
     <div class="fgroup"><label class="t">Distância do carnaval</label><div class="seg">${[[0, 'Qualquer'], [1, 'Até 1 km'], [2, 'Até 2 km'], [5, 'Até 5 km']].map(([v, t]) => `<button data-k="perto" data-v="${v}">${t}</button>`).join('')}</div></div>
     <div class="fgroup"><label class="t">Avaliação</label><div class="seg"><button data-k="nota" data-v="0">Qualquer</button><button data-k="nota" data-v="1">Só nota alta</button></div></div>
     <div class="fgroup"><label class="t">Sites</label><div class="seg">${['a', 'b', 'o'].map(s => `<button data-s="${s}">${SRC[s]}</button>`).join('')}</div></div>
-    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['nota', 'Melhor nota'], ['queda', 'Baixou de preço']].map(([k, t]) => `<button data-k="ordem" data-v="${k}">${t}</button>`).join('')}</div></div>
+    <div class="fgroup"><label class="t">Ordenar por</label><div class="seg">${[['reco', 'Recomendados'], ['preco', 'Menor preço'], ['perto', 'Perto do carnaval'], ['praia', 'Perto da praia'], ['nota', 'Melhor nota'], ['queda', 'Baixou de preço']].map(([k, t]) => `<button data-k="ordem" data-v="${k}">${t}</button>`).join('')}</div></div>
     <div class="fbtns"><button class="clear" id="fClear">Limpar</button><button class="ok" id="fOk">Ver opções</button></div></div>`;
   const r = $('#fMax');
   const val = (k, v) => k === 'ordem' ? v : k === 'perto' ? +v : v === '1';
   const pintar = () => {
     $('#filtros').querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', tmp[b.dataset.k] === val(b.dataset.k, b.dataset.v)));
     $('#filtros').querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', tmp.fontes[b.dataset.s]));
-    const v = +r.value; tmp.max = v >= hi ? 0 : v;
+    const v = +r.value; tmp.max = v >= hi ? 0 : v; $('#f35').setAttribute('aria-pressed', tmp.max === 3500);
     $('#fMaxV').textContent = tmp.max ? 'Até ' + brl(tmp.max) : 'Qualquer valor';
     $('#fMaxP').textContent = tmp.max ? brl(tmp.max / D.viagem.adultos) + ' por pessoa' : '';
     const salvo = JSON.stringify(F); Object.assign(F, tmp); const n = atuais().length; Object.assign(F, JSON.parse(salvo));
     $('#fOk').textContent = `Ver ${n} opções`;
   };
   r.oninput = pintar;
+  $('#f35').onclick = () => { r.value = tmp.max === 3500 ? hi : Math.max(lo, 3500); pintar(); };
   $('#filtros').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { tmp[b.dataset.k] = val(b.dataset.k, b.dataset.v); pintar(); });
   $('#filtros').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tmp.fontes[b.dataset.s] = !tmp.fontes[b.dataset.s]; if (!Object.values(tmp.fontes).some(Boolean)) tmp.fontes[b.dataset.s] = true; pintar(); });
   const aplicar = () => { Object.assign(F, tmp); fecharFiltros(); atualizar(); };
@@ -802,7 +821,7 @@ function abrirFiltros() {
   $('#filtros').classList.remove('hide');
 }
 const fecharFiltros = () => $('#filtros').classList.add('hide');
-function limparFiltros() { Object.assign(F, { max: 0, nota: false, camas: false, perto: 0, salvos: false, ordem: 'reco', fontes: { a: true, b: true, o: true } }); atualizar(); }
+function limparFiltros() { Object.assign(F, { max: 0, nota: false, camas: false, perto: 0, apto: false, arOk: false, salvos: false, ordem: 'reco', fontes: { a: true, b: true, o: true } }); atualizar(); }
 
 // ---------- navegacao ----------
 function atualizar() {

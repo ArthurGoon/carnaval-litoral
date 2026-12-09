@@ -1,4 +1,5 @@
-// Roda na pagina de busca do Booking aberta no navegador normal (3+ quartos, lugar inteiro, do mais barato).
+// Roda na pagina de busca do Booking aberta no navegador normal (3+ quartos, lugar inteiro, com ar, do mais barato):
+// /searchresults.pt-br.html?ss=CIDADE&checkin=...&group_adults=6&order=price&nflt=entire_place_bedroom_count%3D3%3Bprivacy_type%3D3%3Broomfacility%3D11
 // Rola a pagina ate carregar todos os resultados, guardando as respostas que a propria pagina recebe,
 // e le de cada imovel: preco total, local, foto, nota e camas de cada quarto. Acumula em localStorage.v2_bk.
 // Uso: await new Function('CIDADE', localStorage.getItem('v2_src'))('bertioga')
@@ -43,7 +44,8 @@ return (async (cidade) => {
     const ph = (((b.photos || {}).main || {}).highResUrl || {}).relativeUrl || '';
     const tot = p.displayPrice && p.displayPrice.amountPerStay ? p.displayPrice.amountPerStay.amountUnformatted : null;
     if (!all[b.pageName]) n++;
-    all[b.pageName] = { id: b.pageName, cidade, nome: f.displayName && f.displayName.text, lat: b.location.latitude, lng: b.location.longitude, end: b.location.address,
+    const tipo = ((u.unitTypeNames || [])[0] || {}).translation || '';
+    all[b.pageName] = { id: b.pageName, cidade, tipo, ar: 1, nome: f.displayName && f.displayName.text, lat: b.location.latitude, lng: b.location.longitude, end: b.location.address,
       foto: ph ? 'https://cf.bstatic.com' + ph : null, total: tot != null ? Math.round(tot + num(p.chargesInfo && p.chargesInfo.translation)) : null,
       quartos: u.nbBedrooms, camas: u.nbAllBeds, banheiros: u.nbBathrooms, nota: b.reviews && b.reviews.totalScore, aval: b.reviews && b.reviews.reviewsCount,
       cancela: /Cancelamento grátis/i.test(txt[b.pageName] || '') ? 1 : 0, quartosCamas };
