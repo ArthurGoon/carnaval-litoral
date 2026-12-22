@@ -1,0 +1,76 @@
+{
+  "_sobre": "Avaliação nossa, com base na programação de 2026 (a de 2027 sai em janeiro). agito e passeio de 1 a 5. 'pontos' = onde a festa acontece; a distância de cada imóvel é medida até o ponto mais perto.",
+  "ubatuba": {
+    "agito": 4, "passeio": 4,
+    "resumo": "Desfiles na Avenida Iperoig (Centro) à noite, do sábado à terça, e bailes e marchinhas na Praça da Matriz. A orla do Centro e o Itaguá têm bares e restaurantes para andar a pé. A cidade é comprida: praias do sul (Maranduba, Lagoinha) ficam a 25 km da festa.",
+    "pontos": [{ "nome": "Av. Iperoig (Centro)", "lat": -23.4342, "lng": -45.0716 }],
+    "fonte": "https://www.gazetasp.com.br/entretenimento/carnaval-2026-no-litoral-norte-tera-desfiles-marchinhas-e-folia/1172114/"
+  },
+  "caragua": {
+    "agito": 4, "passeio": 3,
+    "resumo": "Carnaguá Folia: blocos de rua no Centro, Carnaval de Antigamente na Praça Cândido Motta e shows na Praça da Cultura até meia-noite. Também tem festa no Travessão das 20h à meia-noite.",
+    "pontos": [{ "nome": "Praça Cândido Motta (Centro)", "lat": -23.6215, "lng": -45.4128 }],
+    "fonte": "https://www.caraguatatuba.sp.gov.br/pmc/2026/02/carnagua-folia-2026-confira-blocos-que-agitam-carnaval-em-caraguatatuba/"
+  },
+  "ilhabela": {
+    "agito": 4, "passeio": 5,
+    "resumo": "CarnaIlha com desfiles de escolas e blocos, e o tradicional Banho da Dorotéia na Vila, que é o centrinho histórico, ótimo para passear à noite. Atenção: no carnaval a fila da balsa pode passar de horas.",
+    "pontos": [{ "nome": "Vila (centro histórico)", "lat": -23.7783, "lng": -45.3577 }],
+    "fonte": "https://www.gazetasp.com.br/entretenimento/carnaval-2026-no-litoral-norte-tera-desfiles-marchinhas-e-folia/1172114/",
+    "aviso": "Depende de balsa: no carnaval a espera pode passar de 2 horas."
+  },
+  "maresias": {
+    "agito": 4, "passeio": 4,
+    "resumo": "A praia mais badalada da Costa Sul de São Sebastião: blocos na Rua da Praia e muitos bares e casas noturnas. Público mais jovem e noite movimentada (e barulhenta perto do centrinho).",
+    "pontos": [{ "nome": "Centrinho de Maresias", "lat": -23.7922, "lng": -45.5627 }],
+    "fonte": "https://tamoiosnews.com.br/confira-programacao-para-o-carnaval-2026-em-sao-sebastiao-com-mais-de-130-atracoes-em-18-pontos-da-cidade/"
+  },
+  "juquehy": {
+    "agito": 2, "passeio": 3,
+    "resumo": "Praia mais tranquila e familiar, com centrinho de restaurantes. Tem alguma programação de bairro, mas a festa grande da região fica em Maresias (uns 20 minutos de carro).",
+    "pontos": [{ "nome": "Centrinho de Juquehy", "lat": -23.7662, "lng": -45.7372 }],
+    "fonte": "https://www.band.com.br/entretenimento/shows-reveillon-e-carnaval-sao-sebastiao-divulga-cronograma-de-atracoes"
+  },
+  "bertioga": {
+    "agito": 4, "passeio": 3,
+    "resumo": "\"Carnaval é + Família\": blocos saindo do Centro, desfile das escolas de samba no domingo à noite e bailes na Tenda de Eventos, ao lado do Forte São João, com matinês à tarde. Foi o que o pai viu e gostou.",
+    "pontos": [{ "nome": "Tenda de Eventos (Forte São João)", "lat": -23.8547, "lng": -46.1393 }],
+    "fonte": "https://costanorte.com.br/variedades/liga-divulga-programacao-do-carnaval-2026-de-bertioga-veja.html"
+  },
+  "guaruja": {
+    "agito": 3, "passeio": 5,
+    "resumo": "Blocos e bandas de rua cadastrados pela prefeitura, principalmente em Pitangueiras e na Enseada. A orla tem muito restaurante, sorveteria e movimento à noite. Não achamos uma programação grande de escolas de samba.",
+    "pontos": [{ "nome": "Pitangueiras", "lat": -23.9937, "lng": -46.2566 }, { "nome": "Enseada (orla)", "lat": -23.9800, "lng": -46.2262 }],
+    "fonte": "https://www.diariodolitoral.com.br/guaruja/carnaval-2026-guaruja-estende-prazo-para-cadastro-de-blocos-e-bandas/"
+  },
+  "santos": {
+    "agito": 4, "passeio": 5,
+    "resumo": "Carnacentro no Centro Histórico com bandas e desfile das campeãs do samba, e blocos pela cidade. A orla com jardim e ciclovia é ótima para andar. Praia urbana: o mar não é dos melhores para banho.",
+    "pontos": [{ "nome": "Gonzaga (orla)", "lat": -23.9690, "lng": -46.3336 }, { "nome": "Centro Histórico", "lat": -23.9343, "lng": -46.3305 }],
+    "fonte": "https://abcdoabc.com.br/carnacentro-2026-santos-bandas-e-campeas-samba/"
+  },
+  "praiagrande": {
+    "agito": 3, "passeio": 3,
+    "resumo": "Não achamos a programação oficial de 2026. O Boqueirão é a parte mais movimentada da orla, com bares e calçadão. Costuma ser carnaval de bairro, mais simples.",
+    "pontos": [{ "nome": "Boqueirão", "lat": -24.0084, "lng": -46.4126 }],
+    "fonte": "https://www.diariodolitoral.com.br/praia-grande/conviver-promove-bailes-de-carnaval-e-reune-300-idosos-em-praia-grande/"
+  },
+  "mongagua": {
+    "agito": 3, "passeio": 2,
+    "resumo": "Palco principal na Praça de Eventos Dudu Samba, no Centro, e blocos pelos bairros. Cidade pequena e mais simples para passear.",
+    "pontos": [{ "nome": "Praça Dudu Samba (Centro)", "lat": -24.0934, "lng": -46.6216 }],
+    "fonte": "https://mongagua.sp.gov.br/noticias/cultura/mongagua-tera-ampla-programacao-para-o-carnaval-2026"
+  },
+  "itanhaem": {
+    "agito": 4, "passeio": 3,
+    "resumo": "Desfiles de escolas de samba e blocos na Nova Orla, no Centro, nas noites de sábado a segunda, além de matinês. Centro histórico simpático para passear.",
+    "pontos": [{ "nome": "Nova Orla (Centro)", "lat": -24.1846, "lng": -46.7886 }],
+    "fonte": "https://www.cbnsantos.com.br/noticias/noticias/itanhaem-define-agenda-da-folia-confira-a-programacao-completa-do-carnaval-2026.html"
+  },
+  "peruibe": {
+    "agito": 2, "passeio": 3,
+    "resumo": "Baile de carnaval na Praça da Matriz e blocos tradicionais como o Virgens de Peruíbe. Carnaval mais calmo; a programação de 2026 não ficou clara.",
+    "pontos": [{ "nome": "Praça da Matriz (Centro)", "lat": -24.3207, "lng": -46.9986 }],
+    "fonte": "https://itanhaemnoticias.com.br/mongagua-e-peruibe-programacao-completa-do-carnaval-com-blocos-e-shows/"
+  }
+}

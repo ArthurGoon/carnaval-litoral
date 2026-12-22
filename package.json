@@ -1,0 +1,12 @@
+{
+  "name": "carnaval-litoral",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "coletar": "node robo/coletar.mjs",
+    "juntar": "node robo/juntar.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

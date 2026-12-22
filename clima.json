@@ -1,0 +1,101 @@
+{
+ "fonte": "Open-Meteo (ERA5), 01 a 20 de fevereiro de 2015 a 2025",
+ "cidades": {
+  "ubatuba": {
+   "chuvaDia": 11.3,
+   "diasChuva": 5,
+   "diasForte": 2.3,
+   "max": 29,
+   "min": 23,
+   "sol": 9.8
+  },
+  "caragua": {
+   "chuvaDia": 7.5,
+   "diasChuva": 4.7,
+   "diasForte": 1.5,
+   "max": 30,
+   "min": 23,
+   "sol": 9.7
+  },
+  "ilhabela": {
+   "chuvaDia": 7.5,
+   "diasChuva": 4.7,
+   "diasForte": 1.5,
+   "max": 30,
+   "min": 23,
+   "sol": 9.7
+  },
+  "maresias": {
+   "chuvaDia": 8.4,
+   "diasChuva": 4.7,
+   "diasForte": 1.7,
+   "max": 29,
+   "min": 23,
+   "sol": 10.1
+  },
+  "juquehy": {
+   "chuvaDia": 13.4,
+   "diasChuva": 5.6,
+   "diasForte": 2.5,
+   "max": 29,
+   "min": 23,
+   "sol": 9.4
+  },
+  "bertioga": {
+   "chuvaDia": 11.7,
+   "diasChuva": 5.1,
+   "diasForte": 2.3,
+   "max": 29,
+   "min": 23,
+   "sol": 9.8
+  },
+  "praiagrande": {
+   "chuvaDia": 10.8,
+   "diasChuva": 4.9,
+   "diasForte": 2.2,
+   "max": 28,
+   "min": 23,
+   "sol": 9.9
+  },
+  "mongagua": {
+   "chuvaDia": 11.2,
+   "diasChuva": 5.1,
+   "diasForte": 2.3,
+   "max": 28,
+   "min": 22,
+   "sol": 9.9
+  },
+  "itanhaem": {
+   "chuvaDia": 8,
+   "diasChuva": 4.6,
+   "diasForte": 1.9,
+   "max": 28,
+   "min": 22,
+   "sol": 9.9
+  },
+  "peruibe": {
+   "chuvaDia": 7.9,
+   "diasChuva": 5.1,
+   "diasForte": 1.7,
+   "max": 29,
+   "min": 23,
+   "sol": 10
+  },
+  "guaruja": {
+   "chuvaDia": 8.6,
+   "diasChuva": 4.5,
+   "diasForte": 1.7,
+   "max": 29,
+   "min": 23,
+   "sol": 9.8
+  },
+  "santos": {
+   "chuvaDia": 9.7,
+   "diasChuva": 4.7,
+   "diasForte": 1.8,
+   "max": 29,
+   "min": 24,
+   "sol": 9.8
+  }
+ }
+}
