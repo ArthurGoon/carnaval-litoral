@@ -1,23 +1,18 @@
-# Carnaval no litoral
+# Aluguel de temporada no litoral paulista
 
-Mapa de aluguéis de temporada no litoral paulista para 05 a 12/02/2027, 6 pessoas, 3 quartos.
+Mapa que junta anúncios do Airbnb, do Booking e da OLX para o carnaval, reconhece o mesmo imóvel em sites diferentes e mostra os melhores do dia.
 
-- `docs/`: o site (GitHub Pages). `docs/dados/` é gerado pelo robô: `resumo.json` (praias, carnaval, top 5 do dia) e um arquivo por praia.
-- `robo/coletar.mjs`: coleta o Airbnb com o Chrome instalado, sem disfarce, por área do mapa e faixas de preço até R$ 10 mil (o Airbnb mostra no máximo 270 por busca). Cidade que falhar usa a última coleta boa.
-- `robo/detalhes.mjs`: abre a página dos candidatos ao top e lê as camas de cada quarto e se o anúncio fala em ar em todos os quartos. Guarda em `dados/detalhes.json` por 30 dias.
-- `carnaval.json`: nota de agito e passeio de cada praia, resumo da programação e os pontos da festa (para medir a distância).
-- `robo/navegador/booking.js` e `robo/navegador/olx.js`: extratores para rodar num navegador normal. Booking e OLX bloqueiam navegador automatizado, então esses dois são atualizados à mão (o do Booking rola a busca até o fim e lê as camas de cada quarto).
-- `robo/juntar.mjs`: junta os três sites, agrupa o mesmo imóvel (fotos parecidas ou mesmo lugar) e guarda o histórico de preços. Dá a cada imóvel a **nota da família** (0 a 100): preço 30, noite a pé (bares do OpenStreetMap e distância da festa) 25, praia 15, conforto (camas, ar em todos os quartos, apartamento) 20 e qualidade (nota, preferido, reformado) 10, menos até 2 pontos nas praias que mais chovem. A ordem é por preço: "cumpre tudo" (apartamento, camas, ar confirmado nos quartos, praia até 1 km, noite a pé, nota alta) do mais barato ao mais caro; o que falta confirmar pesa 6% por item e o que falha vai para o fim. Top 5: os 5 mais baratos que cumprem tudo. `docs/versao.txt` faz o celular recarregar quando a página muda. Booking e OLX com mais de 21 dias saem do site.
-- `robo/osm.mjs`: baixa do OpenStreetMap os bares, restaurantes, praças, praias e a linha da costa do litoral todo para `dados/osm.json`. Vale por 14 dias; rodar de novo com `--forcar`.
-- `robo/clima.mjs`: chuva e temperatura de 01 a 20 de fevereiro (2015 a 2025) de cada praia, pelo Open-Meteo, em `clima.json`. Rodar uma vez por ano.
-- `robo/rodar.sh`: rotina diária (coleta, junta, publica). Agendada pelo timer `carnaval-litoral.timer` do systemd do usuário, às 9h. Booking e OLX: atualizados a cada 2 dias.
-- `curadoria.json`: notas escritas à mão sobre os imóveis conferidos.
+**[Abrir o mapa](https://arthurgoon.github.io/carnaval-litoral/)**
 
-Comandos úteis:
+## O que faz
 
-```bash
-systemctl --user list-timers carnaval-litoral.timer   # próxima execução
-systemctl --user start carnaval-litoral.service       # rodar agora
-tail -50 dados/rotina.log                             # o que aconteceu
-systemctl --user disable --now carnaval-litoral.timer # desligar
-```
+- **Coleta diária.** Uma rotina agendada lê o Airbnb por área do mapa e faixa de preço, porque cada busca mostra no máximo 270 anúncios. Se uma cidade falha, vale a última coleta boa. Booking e OLX são atualizados a cada dois dias.
+- **Um imóvel, vários sites.** Fotos parecidas ou o mesmo endereço viram um registro só, com o histórico de preços.
+- **Nota de cada imóvel.** Preço (30), vida noturna a pé (25), distância da praia (15), conforto (20) e avaliações (10).
+- **Contexto da praia.** Bares, restaurantes e linha da costa vêm do OpenStreetMap. Chuva e temperatura de fevereiro, de 2015 a 2025, vêm do Open-Meteo.
+
+## Ferramentas
+
+Node.js, automação do Chrome, systemd, MapLibre, OpenStreetMap, Open-Meteo e GitHub Pages.
+
+Os scripts ficam em `robo/`, com a explicação de cada etapa em [robo/README.md](robo/README.md). O site fica em `docs/`.
