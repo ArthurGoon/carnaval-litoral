@@ -1115,7 +1115,7 @@ fetch('dados/resumo.json', { cache: 'no-cache' }).then(r => r.json()).then(d => 
     let viu = false; try { viu = !!localStorage.getItem('litoral-ajuda-v1'); } catch {}
     if (!viu && !location.hash.includes('/')) setTimeout(abrirAjuda, 700);
   });
-}).catch(() => { document.body.insertAdjacentHTML('beforeend', '<div class="hint" style="position:fixed;top:120px;left:12px;right:12px;z-index:99">Não consegui carregar os dados. Tente recarregar a página.</div>'); });
+}).catch(e => { const semMapa = /webgl/i.test(String(e && e.message)); document.body.insertAdjacentHTML('beforeend', `<div class="hint" style="position:fixed;top:120px;left:12px;right:12px;z-index:99">${semMapa ? 'Seu navegador está com os gráficos (WebGL) desligados, e o mapa precisa deles. Ligue a aceleração gráfica ou abra em outro navegador.' : 'Não consegui carregar os dados. Tente recarregar a página.'}</div>`); });
 })();
 </script>
 </body>
